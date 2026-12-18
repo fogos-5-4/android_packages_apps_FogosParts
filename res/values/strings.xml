@@ -9,6 +9,16 @@
     <!-- MotoParts -->
     <string name="motoparts_title">MotoParts</string>
     <string name="motoparts_summary">Battery, display, audio &amp; kernel controls</string>
+    <string name="motoparts_hub_subtitle">Hardware tuning, audio DSP &amp; performance controls</string>
+    <string name="motoparts_hub_section_device">Device Controls</string>
+    <string name="motoparts_hub_section_perf">Performance &amp; Kernel</string>
+    <string name="motoparts_hub_hw_subtitle">SM6375 \u2022 Adreno 619 \u2022 Linux 6.1</string>
+    <string name="motoparts_hub_stat_battery">Battery</string>
+    <string name="motoparts_hub_stat_cpu">CPU</string>
+    <string name="motoparts_hub_stat_profile">Profile</string>
+    <string name="motoparts_pill_on">On</string>
+    <string name="motoparts_pill_off">Off</string>
+    <string name="motoparts_pill_bypass">Bypass</string>
     <string name="motoparts_battery_nav_title">Battery</string>
     <string name="motoparts_display_nav_title">Display</string>
     <string name="motoparts_battery_title">Battery &amp; Charging</string>
