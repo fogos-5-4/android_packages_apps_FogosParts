@@ -29,4 +29,15 @@
             android:targetClass="org.lineageos.fogosparts.display.DisplaySettingsActivity" />
     </Preference>
 
+    <Preference
+        android:key="motoparts_audio"
+        android:icon="@drawable/ic_motoparts_audio"
+        android:title="@string/motoparts_audio_nav_title"
+        android:summary="@string/motoparts_audio_summary_off">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="org.lineageos.fogosparts"
+            android:targetClass="org.lineageos.fogosparts.audio.AudioSettingsActivity" />
+    </Preference>
+
 </PreferenceScreen>

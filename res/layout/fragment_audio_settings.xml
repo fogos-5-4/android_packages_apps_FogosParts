@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:clipToPadding="false"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="32dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:animateLayoutChanges="true"
+        android:orientation="vertical">
+
+        <!-- Hero Expressive Spectrum Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_hero_card"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="44dp"
+                    android:layout_height="44dp">
+
+                    <org.lineageos.fogosparts.MorphingBadgeView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        app:badgeColor="@color/settingslib_materialColorPrimary" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_motoparts_audio"
+                        android:tint="@color/settingslib_materialColorOnPrimary" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/audio_hero_status_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/motoparts_audio_title"
+                        android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:id="@+id/audio_hero_summary_text"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/motoparts_audio_summary_off"
+                        android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
+                        android:textSize="14sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Spectrum Visualizer Container -->
+            <LinearLayout
+                android:id="@+id/audio_spectrum_tile"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_hero_stat_tile"
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-medium"
+                        android:letterSpacing="0.06"
+                        android:text="@string/motoparts_audio_spectrum_title"
+                        android:textAllCaps="true"
+                        android:textColor="@color/settingslib_materialColorPrimary"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/audio_spectrum_mode_pill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <org.lineageos.fogosparts.audio.ExpressiveSpectrumView
+                    android:id="@+id/audio_spectrum_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="84dp"
+                    android:layout_marginTop="8dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/motoparts_audio_band_low"
+                        android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:text="@string/motoparts_audio_band_mid"
+                        android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="end"
+                        android:text="@string/motoparts_audio_band_high"
+                        android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Section 1: Advance Audio powered by ViPER4Android -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.06"
+            android:text="@string/motoparts_audio_viper_section"
+            android:textAllCaps="true"
+            android:textColor="@color/settingslib_materialColorPrimary"
+            android:textSize="13sp" />
+
+        <!-- Master ViPER4Android Power Card -->
+        <LinearLayout
+            android:id="@+id/viper_master_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_single"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="14dp">
+
+            <FrameLayout
+                android:layout_width="40dp"
+                android:layout_height="40dp">
+
+                <org.lineageos.fogosparts.MorphingBadgeView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    app:badgeColor="@color/settingslib_materialColorPrimaryContainer" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_audio_viper"
+                    android:tint="@color/settingslib_materialColorOnPrimaryContainer" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="10dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/motoparts_audio_viper_master_title"
+                    android:textAppearance="?android:attr/textAppearanceListItem"
+                    android:textColor="@color/settingslib_materialColorOnSurface"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/viper_master_summary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/motoparts_audio_viper_master_off"
+                    android:textAppearance="?android:attr/textAppearanceListItemSecondary"
+                    android:textColor="@color/settingslib_materialColorOnSurfaceVariant" />
+            </LinearLayout>
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/viper_master_switch"
+                style="?expressiveSwitchStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
+        </LinearLayout>
+
+        <!-- Dynamic ViPER4Android Modules Container -->
+        <LinearLayout
+            android:id="@+id/viper_modules_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:animateLayoutChanges="true"
+            android:orientation="vertical" />
+
+        <!-- Section 2: Speaker Maintenance (Clear Speaker) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="18dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.06"
+            android:text="@string/motoparts_audio_speaker_section"
+            android:textAllCaps="true"
+            android:textColor="@color/settingslib_materialColorPrimary"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_single"
+            android:orientation="vertical"
+            android:paddingHorizontal="18dp"
+            android:paddingVertical="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="40dp"
+                    android:layout_height="40dp">
+
+                    <org.lineageos.fogosparts.MorphingBadgeView
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        app:badgeColor="@color/settingslib_materialColorTertiaryContainer" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_audio_clear_speaker"
+                        android:tint="@color/settingslib_materialColorOnTertiaryContainer" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/motoparts_audio_clear_speaker_title"
+                        android:textAppearance="?android:attr/textAppearanceListItem"
+                        android:textColor="@color/settingslib_materialColorOnSurface"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/clear_speaker_summary"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/motoparts_audio_clear_speaker_idle"
+                        android:textAppearance="?android:attr/textAppearanceListItemSecondary"
+                        android:textColor="@color/settingslib_materialColorOnSurfaceVariant" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/clear_speaker_button"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_preset_pill_selected"
+                    android:fontFamily="sans-serif-medium"
+                    android:gravity="center"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/motoparts_audio_clear_speaker_start"
+                    android:textColor="@color/settingslib_materialColorOnPrimary"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/clear_speaker_progress"
+                style="@style/SettingsLibProgressBarStyle.Linear.Expressive"
+                android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:max="100"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/motoparts_audio_clear_speaker_tip"
+                android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

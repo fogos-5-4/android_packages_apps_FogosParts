@@ -5,6 +5,7 @@
 
 PRODUCT_PACKAGES += \
     FogosParts \
+    libv4a_re \
     privapp_whitelist_org.lineageos.fogosparts.xml
 
 # SEPolicy for the sysfs node writes

@@ -8,6 +8,8 @@
     android:sharedUserId="android.uid.system">
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <application
         android:allowBackup="false"
@@ -90,6 +92,12 @@
         <activity
             android:name=".display.DisplaySettingsActivity"
             android:label="@string/motoparts_display_title"
+            android:exported="false" />
+
+        <!-- MotoParts Audio Section -->
+        <activity
+            android:name=".audio.AudioSettingsActivity"
+            android:label="@string/motoparts_audio_title"
             android:exported="false" />
 
         <!-- Picture control Activity -->

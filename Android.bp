@@ -27,6 +27,36 @@ android_app {
     ],
 }
 
+cc_prebuilt_library_shared {
+    name: "libv4a_re",
+    strip: {
+        none: true,
+    },
+    target: {
+        android_arm: {
+            srcs: ["prebuilt/vendor/lib/soundfx/libv4a_re.so"],
+            shared_libs: [
+                "liblog",
+                "libm",
+                "libdl",
+                "libc",
+            ],
+        },
+        android_arm64: {
+            srcs: ["prebuilt/vendor/lib64/soundfx/libv4a_re.so"],
+            shared_libs: [
+                "liblog",
+                "libm",
+                "libdl",
+                "libc",
+            ],
+        },
+    },
+    compile_multilib: "both",
+    vendor: true,
+    relative_install_path: "soundfx",
+}
+
 prebuilt_etc {
     name: "privapp_whitelist_org.lineageos.fogosparts.xml",
     src: "permissions/privapp_whitelist_org.lineageos.fogosparts.xml",

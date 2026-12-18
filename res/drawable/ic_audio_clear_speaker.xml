@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="960"
+    android:viewportHeight="960">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M480,860Q343,860 251.5,768.5Q160,677 160,540Q160,468 189.5,395Q219,322 269.5,259.5Q320,197 377.5,146Q435,95 480,60Q525,95 582.5,146Q640,197 690.5,259.5Q741,322 770.5,395Q800,468 800,540Q800,677 708.5,768.5Q617,860 480,860ZM480,780Q584,780 652,712Q720,644 720,540Q720,480 695,418Q670,356 626,301Q582,246 531,199Q480,152 480,152Q480,152 429,199Q378,246 334,301Q290,356 265,418Q240,480 240,540Q240,644 308,712Q376,780 480,780ZM360,560L420,560Q420,605 451.5,636.5Q483,668 528,668L528,728Q458,728 409,679Q360,630 360,560Z" />
+</vector>

@@ -9,6 +9,7 @@ import android.os.Bundle
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
+import org.lineageos.fogosparts.audio.ViperAudioController
 import org.lineageos.fogosparts.power.BatteryControlUtils
 import org.lineageos.fogosparts.power.BypassChargingUtils
 
@@ -19,11 +20,13 @@ class MotoPartsFragment : SettingsBasePreferenceFragment() {
 
     private var batteryPref: Preference? = null
     private var displayPref: Preference? = null
+    private var audioPref: Preference? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.motoparts_settings, rootKey)
         batteryPref = findPreference("motoparts_battery")
         displayPref = findPreference("motoparts_display")
+        audioPref = findPreference("motoparts_audio")
     }
 
     override fun onResume() {
@@ -43,6 +46,11 @@ class MotoPartsFragment : SettingsBasePreferenceFragment() {
         val kcalEnabled = prefs.getBoolean(PREF_KCAL_ENABLED, true)
         displayPref?.setSummary(
             if (kcalEnabled) R.string.motoparts_display_summary else R.string.kcal_enable_off
+        )
+
+        val v4aOn = ViperAudioController.isMasterEnabled(ctx)
+        audioPref?.setSummary(
+            if (v4aOn) R.string.motoparts_audio_summary_on else R.string.motoparts_audio_summary_off
         )
     }
 }
