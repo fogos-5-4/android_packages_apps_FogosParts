@@ -4,7 +4,11 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="device_settings_title">Fogos Settings</string>
+    <string name="device_settings_title">MotoParts</string>
+
+    <!-- MotoParts -->
+    <string name="motoparts_title">MotoParts</string>
+    <string name="motoparts_summary">Battery, display, audio &amp; kernel controls</string>
 
     <!-- Bypass Charging -->
     <string name="bypass_charging_title">Bypass charging</string>

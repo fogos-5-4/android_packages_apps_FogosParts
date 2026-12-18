@@ -26,6 +26,38 @@
             </intent-filter>
         </receiver>
 
+        <!-- Top-level MotoParts entry on the Settings homepage -->
+        <activity
+            android:name=".MotoPartsActivity"
+            android:label="@string/motoparts_title"
+            android:icon="@drawable/ic_motoparts"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.homepage" />
+            <meta-data
+                android:name="com.android.settings.group_key"
+                android:value="top_level_system_info_category" />
+            <meta-data
+                android:name="com.android.settings.keyhint"
+                android:value="top_level_motoparts" />
+            <meta-data
+                android:name="com.android.settings.order"
+                android:value="-5" />
+            <meta-data
+                android:name="com.android.settings.icon"
+                android:resource="@drawable/ic_motoparts" />
+            <meta-data
+                android:name="com.android.settings.icon_color_scheme"
+                android:value="blue" />
+            <meta-data
+                android:name="com.android.settings.summary"
+                android:resource="@string/motoparts_summary" />
+        </activity>
+
         <!-- Bypass Charging Activity -->
         <activity
             android:name=".power.BypassChargingActivity"

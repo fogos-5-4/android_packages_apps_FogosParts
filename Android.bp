@@ -16,7 +16,9 @@ android_app {
     static_libs: [
         "SettingsLib",
         "androidx.core_core",
+        "androidx.graphics_graphics-shapes",
         "androidx.preference_preference",
+        "com.google.android.material_material",
     ],
 
     required: [
