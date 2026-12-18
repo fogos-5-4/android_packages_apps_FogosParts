@@ -24,6 +24,7 @@ import androidx.fragment.app.Fragment
 import com.android.settingslib.widget.theme.R as ThemeR
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
+import java.util.Locale
 import org.lineageos.fogosparts.R
 
 class KernelManagerFragment : Fragment() {
@@ -32,6 +33,18 @@ class KernelManagerFragment : Fragment() {
     private var selectedCluster = KernelControlUtils.Cluster.LITTLE
     private var isUpdatingUi = false
 
+    private val clockHistory = mapOf(
+        KernelControlUtils.Cluster.LITTLE to ArrayList<Float>(),
+        KernelControlUtils.Cluster.BIG to ArrayList<Float>(),
+    )
+    private val tempHistory = mapOf(
+        KernelControlUtils.Cluster.LITTLE to ArrayList<Float>(),
+        KernelControlUtils.Cluster.BIG to ArrayList<Float>(),
+    )
+
+    private lateinit var telemetryGraph: LiveTelemetryGraphView
+    private lateinit var graphClockText: TextView
+    private lateinit var graphTempText: TextView
     private lateinit var liveFreqPill: TextView
     private lateinit var pillLittle: FrameLayout
     private lateinit var pillBig: FrameLayout
@@ -63,6 +76,9 @@ class KernelManagerFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        telemetryGraph = view.findViewById(R.id.cpu_telemetry_graph)
+        graphClockText = view.findViewById(R.id.cpu_graph_clock_text)
+        graphTempText = view.findViewById(R.id.cpu_graph_temp_text)
         liveFreqPill = view.findViewById(R.id.kernel_cluster_live_pill)
         pillLittle = view.findViewById(R.id.cluster_pill_little)
         pillBig = view.findViewById(R.id.cluster_pill_big)
@@ -107,6 +123,8 @@ class KernelManagerFragment : Fragment() {
         }
 
         updateClusterTabs()
+        syncGraphRangeAndSeries()
+        refreshValues()
     }
 
     override fun onResume() {
@@ -126,7 +144,19 @@ class KernelManagerFragment : Fragment() {
         selectedCluster = cluster
         pillLittle.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         updateClusterTabs()
+        syncGraphRangeAndSeries()
         refreshValues()
+    }
+
+    private fun syncGraphRangeAndSeries() {
+        val hwMin = KernelControlUtils.getHardwareMinFreq(selectedCluster).toFloat()
+        val hwMax = KernelControlUtils.getHardwareMaxFreq(selectedCluster).toFloat()
+        telemetryGraph.setClockRange(hwMin, hwMax)
+        telemetryGraph.setTempRange(25f, 85f)
+        telemetryGraph.setSeries(
+            clockHistory.getValue(selectedCluster),
+            tempHistory.getValue(selectedCluster),
+        )
     }
 
     private fun updateClusterTabs() {
@@ -151,12 +181,34 @@ class KernelManagerFragment : Fragment() {
     private fun refreshValues() {
         val ctx = context ?: return
         val curFreq = KernelControlUtils.getCurrentFreq(selectedCluster)
+        val curTemp = KernelControlUtils.getCpuTempC(selectedCluster)
         val minFreq = KernelControlUtils.getMinFreq(selectedCluster)
         val maxFreq = KernelControlUtils.getMaxFreq(selectedCluster)
         val gov = KernelControlUtils.getGovernor(selectedCluster)
         val onlineCores = KernelControlUtils.getOnlineCoreCount()
 
-        liveFreqPill.text = KernelControlUtils.formatFreqKhz(curFreq)
+        val freqText = KernelControlUtils.formatFreqKhz(curFreq)
+        liveFreqPill.text = freqText
+        graphClockText.text = "${getString(R.string.graph_clock_label)} \u2022 $freqText"
+        graphTempText.text = if (curTemp > 0f) {
+            String.format(Locale.US, "%s \u2022 %.1f \u00b0C", getString(R.string.graph_temp_label), curTemp)
+        } else {
+            "${getString(R.string.graph_temp_label)} \u2022 -- \u00b0C"
+        }
+
+        // Sample both clusters so switching tabs shows live history immediately
+        for (cluster in KernelControlUtils.Cluster.values()) {
+            val f = if (cluster == selectedCluster) curFreq else KernelControlUtils.getCurrentFreq(cluster)
+            val t = if (cluster == selectedCluster) curTemp else KernelControlUtils.getCpuTempC(cluster)
+            val cBuf = clockHistory.getValue(cluster)
+            val tBuf = tempHistory.getValue(cluster)
+            if (cBuf.size >= LiveTelemetryGraphView.MAX_SAMPLES) cBuf.removeAt(0)
+            if (tBuf.size >= LiveTelemetryGraphView.MAX_SAMPLES) tBuf.removeAt(0)
+            cBuf.add(f.toFloat())
+            tBuf.add(t)
+        }
+        telemetryGraph.pushSample(curFreq.toFloat(), curTemp)
+
         valueMinFreq.text = KernelControlUtils.formatFreqKhz(minFreq)
         valueMaxFreq.text = KernelControlUtils.formatFreqKhz(maxFreq)
         valueGovernor.text = gov

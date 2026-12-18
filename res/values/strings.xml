@@ -186,6 +186,10 @@
     <string name="motoparts_kernel_title">Kernel Manager</string>
     <string name="motoparts_kernel_summary">Manage CPU governor and frequency scaling for all CPU clusters. Changes may affect performance and battery life.</string>
     <string name="kernel_section_cpu">CPU</string>
+    <string name="kernel_graph_title">Live Telemetry</string>
+    <string name="graph_clock_label">Clock</string>
+    <string name="graph_temp_label">Temp</string>
+    <string name="graph_live_badge">LIVE</string>
     <string name="kernel_cluster_little">Little (0\u20135)</string>
     <string name="kernel_cluster_big">Big (6\u20137)</string>
     <string name="kernel_min_freq">Minimum Frequency</string>

@@ -29,6 +29,88 @@
             android:textSize="14sp"
             android:layout_marginBottom="16dp" />
 
+        <!-- Live CPU Clock & Temperature Graph Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="18dp"
+            android:background="@drawable/bg_hero_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:background="@drawable/bg_preset_pill_selected"
+                    android:backgroundTint="@color/settingslib_materialColorPrimary" />
+
+                <TextView
+                    android:id="@+id/cpu_graph_clock_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/graph_clock_label"
+                    android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
+                    android:textSize="12sp" />
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:layout_marginStart="14dp"
+                    android:background="@drawable/bg_preset_pill_selected"
+                    android:backgroundTint="@color/settingslib_materialColorError" />
+
+                <TextView
+                    android:id="@+id/cpu_graph_temp_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="6dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/graph_temp_label"
+                    android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_hero_stat_tile"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.06"
+                    android:text="@string/graph_live_badge"
+                    android:textColor="@color/settingslib_materialColorPrimary"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="120dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_hero_stat_tile"
+                android:clipToOutline="true"
+                android:paddingStart="6dp"
+                android:paddingEnd="6dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp">
+
+                <org.lineageos.fogosparts.kernel.LiveTelemetryGraphView
+                    android:id="@+id/cpu_telemetry_graph"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
+        </LinearLayout>
+
         <!-- Section Header: CPU -->
         <LinearLayout
             android:layout_width="match_parent"

@@ -47,6 +47,8 @@ object KernelControlUtils {
     }
 
     const val TOTAL_CORES = 8
+    private const val THERMAL_ZONE_MAX_INDEX = 49
+    private val cachedCpuTempPaths = HashMap<Cluster, String?>()
 
     private const val NODE_MSM_PERF_MIN = "/sys/kernel/msm_performance/parameters/cpu_min_freq"
     private const val NODE_MSM_PERF_MAX = "/sys/kernel/msm_performance/parameters/cpu_max_freq"
@@ -102,6 +104,49 @@ object KernelControlUtils {
     private fun node(cluster: Cluster, file: String): String = "${resolveDir(cluster)}/$file"
 
     fun isClusterAvailable(cluster: Cluster): Boolean = File(node(cluster, "scaling_min_freq")).exists()
+
+    /**
+     * Reads CPU cluster temperature in Celsius by probing /sys/class/thermal/thermal_zoneN
+     * directly (avoids directory listing under SELinux sysfs_thermal search-only policy).
+     */
+    fun getCpuTempC(cluster: Cluster): Float {
+        val path = cachedCpuTempPaths.getOrPut(cluster) { resolveCpuTempZone(cluster) }
+            ?: return 0f
+        val raw = FileUtils.readOneLine(path)?.trim()?.toFloatOrNull() ?: return 0f
+        return when {
+            raw > 1000f -> raw / 1000f
+            raw > 200f -> raw / 10f
+            else -> raw
+        }.coerceIn(0f, 120f)
+    }
+
+    private fun resolveCpuTempZone(cluster: Cluster): String? {
+        val preferredTokens = if (cluster == Cluster.BIG) {
+            listOf("cpu-1-", "cpuss-1", "cpu6", "cpu7")
+        } else {
+            listOf("cpu-0-", "cpuss-0", "cpu0", "cpu1")
+        }
+        var fallbackCpuPath: String? = null
+        var fallbackSocPath: String? = null
+        for (i in 0..THERMAL_ZONE_MAX_INDEX) {
+            val base = "/sys/class/thermal/thermal_zone$i"
+            val typeFile = File("$base/type")
+            if (!typeFile.exists()) continue
+            val tempPath = "$base/temp"
+            if (!File(tempPath).exists()) continue
+            val type = FileUtils.readOneLine(typeFile.path)?.trim()?.lowercase(Locale.US) ?: continue
+            if (preferredTokens.any { type.contains(it) }) {
+                return tempPath
+            }
+            if (fallbackCpuPath == null && (type.contains("cpuss") || type.startsWith("cpu"))) {
+                fallbackCpuPath = tempPath
+            }
+            if (fallbackSocPath == null && (type.contains("soc") || type.contains("tsens"))) {
+                fallbackSocPath = tempPath
+            }
+        }
+        return fallbackCpuPath ?: fallbackSocPath
+    }
 
     fun getAvailableFrequencies(cluster: Cluster): List<Int> {
         val raw = FileUtils.readOneLine(node(cluster, "scaling_available_frequencies"))

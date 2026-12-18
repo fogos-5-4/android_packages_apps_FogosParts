@@ -28,6 +28,9 @@ class GpuManagerFragment : Fragment() {
     private var isUpdatingUi = false
 
     private lateinit var modelText: TextView
+    private lateinit var telemetryGraph: LiveTelemetryGraphView
+    private lateinit var graphClockText: TextView
+    private lateinit var graphTempText: TextView
     private lateinit var statFreq: TextView
     private lateinit var statLoad: TextView
     private lateinit var statTemp: TextView
@@ -58,7 +61,16 @@ class GpuManagerFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         modelText = view.findViewById(R.id.gpu_model_text)
+        telemetryGraph = view.findViewById(R.id.gpu_telemetry_graph)
+        graphClockText = view.findViewById(R.id.gpu_graph_clock_text)
+        graphTempText = view.findViewById(R.id.gpu_graph_temp_text)
         statFreq = view.findViewById(R.id.gpu_stat_freq_value)
+
+        val freqs = GpuControlUtils.getAvailableFrequenciesHz()
+        val minMhz = (freqs.first() / 1_000_000L).toFloat()
+        val maxMhz = (freqs.last() / 1_000_000L).toFloat()
+        telemetryGraph.setClockRange(minMhz, maxMhz)
+        telemetryGraph.setTempRange(25f, 85f)
         statLoad = view.findViewById(R.id.gpu_stat_load_value)
         statTemp = view.findViewById(R.id.gpu_stat_temp_value)
         statThermal = view.findViewById(R.id.gpu_stat_thermal_value)
@@ -131,6 +143,13 @@ class GpuManagerFragment : Fragment() {
         statLoad.text = String.format(Locale.US, "%d%%", status.loadPct)
         statTemp.text = String.format(Locale.US, "%.1f \u00b0C", status.tempC)
         statThermal.text = getString(R.string.gpu_stat_thermal_fmt, status.thermalLevel)
+        graphClockText.text = String.format(Locale.US, "%s \u2022 %d MHz", getString(R.string.graph_clock_label), status.freqMhz)
+        graphTempText.text = if (status.tempC > 0f) {
+            String.format(Locale.US, "%s \u2022 %.1f \u00b0C", getString(R.string.graph_temp_label), status.tempC)
+        } else {
+            "${getString(R.string.graph_temp_label)} \u2022 -- \u00b0C"
+        }
+        telemetryGraph.pushSample(status.freqMhz.toFloat(), status.tempC)
 
         valueMinFreq.text = GpuControlUtils.formatFreqMhz(GpuControlUtils.getMinFreqHz())
         valueMaxFreq.text = GpuControlUtils.formatFreqMhz(GpuControlUtils.getMaxFreqHz())
