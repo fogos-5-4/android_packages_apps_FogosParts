@@ -12,6 +12,9 @@
     <string name="motoparts_battery_nav_title">Battery</string>
     <string name="motoparts_battery_title">Battery &amp; Charging</string>
     <string name="motoparts_battery_summary">Charging speed, temperature limit &amp; bypass</string>
+    <string name="motoparts_display_nav_title">Display</string>
+    <string name="motoparts_display_title">Display &amp; Colour</string>
+    <string name="motoparts_display_summary">KCAL display calibration &amp; colour tuning</string>
 
     <!-- Hero & Status -->
     <string name="battery_status_format">%1$d%% \u2022 %2$s</string>
@@ -58,25 +61,33 @@
     <string name="bypass_charging_mode_1_short">Bypass (1)</string>
     <string name="bypass_charging_write_failed">Couldn\'t update charging control node</string>
 
-    <!-- Picture control (KCAL) -->
-    <string name="picture_control_title">Picture control</string>
-    <string name="picture_control_summary">Tune display colours: hue, saturation, intensity, contrast</string>
-    <string name="kcal_enable_title">Enable picture control</string>
-    <string name="kcal_enable_summary">Apply the colour adjustments below to the display</string>
+    <!-- Display & KCAL -->
+    <string name="kcal_control_title">KCAL control</string>
+    <string name="kcal_hero_active">KCAL Active</string>
+    <string name="kcal_hero_disabled">KCAL Disabled</string>
+    <string name="kcal_hero_summary_default">Panel default colour output</string>
+    <string name="kcal_hero_summary_custom">Custom colour calibration active</string>
+    <string name="kcal_hero_summary_disabled">Colour adjustments bypassed</string>
+    <string name="kcal_stat_hue_label">Hue</string>
+    <string name="kcal_stat_sat_label">Sat</string>
+    <string name="kcal_stat_val_label">Int</string>
+    <string name="kcal_stat_cont_label">Cont</string>
+    <string name="kcal_section_engine">Colour Engine</string>
+    <string name="kcal_section_tuning">Fine Tuning</string>
+    <string name="kcal_enable_title">Enable KCAL Control</string>
+    <string name="kcal_enable_on">Applying custom display calibration</string>
+    <string name="kcal_enable_off">Using stock panel calibration</string>
+    <string name="kcal_preset_default">Default</string>
+    <string name="kcal_preset_vivid">Vivid</string>
+    <string name="kcal_preset_natural">Natural</string>
     <string name="kcal_hue_title">Hue</string>
+    <string name="kcal_hue_summary">Rotate colours around the wheel (-180\u00b0 to +180\u00b0)</string>
     <string name="kcal_sat_title">Saturation</string>
+    <string name="kcal_sat_summary">Adjust colour vividness (-100 to +100)</string>
     <string name="kcal_val_title">Intensity</string>
+    <string name="kcal_val_summary">Reduce display luminance (-100 to 0)</string>
     <string name="kcal_cont_title">Contrast</string>
-    <string name="kcal_reset_title">Reset to defaults</string>
-    <string name="kcal_reset_summary">Return all four sliders to the panel\'s normal values</string>
-    <string name="kcal_reset_done">Reset to defaults</string>
+    <string name="kcal_cont_summary">Adjust panel contrast (-100 to +100)</string>
+    <string name="kcal_reset_slider">Reset to 0</string>
     <string name="kcal_write_failed">Couldn\'t write to the display node</string>
-
-    <!-- Picture control: slider end labels (textStart/textEnd need string refs) -->
-    <string name="kcal_scale_hue_min">-180</string>
-    <string name="kcal_scale_hue_max">+180</string>
-    <string name="kcal_scale_adj_min">-100</string>
-    <string name="kcal_scale_adj_max">+100</string>
-    <string name="kcal_scale_red_max">0</string>
-    <string name="kcal_footer">Hue rotates all colours around the colour wheel (\u2212180\u00b0 to +180\u00b0). Saturation controls colour vividness: negative mutes colours, positive makes them more vivid. Intensity and Contrast can only be reduced on this panel \u2014 their hardware fields are 8-bit, so the neutral value is already the maximum. Every slider defaults to 0, which is the panel\'s normal output. Values are saved and re-applied after a reboot, and take effect on the next screen refresh (toggle the screen if a change does not appear immediately).</string>
 </resources>

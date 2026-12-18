@@ -5,23 +5,10 @@
 
 package org.lineageos.fogosparts.display
 
-import android.os.Bundle
-import com.android.settingslib.collapsingtoolbar.CollapsingToolbarBaseActivity
-import com.android.settingslib.collapsingtoolbar.R
+import androidx.fragment.app.Fragment
+import org.lineageos.fogosparts.BasePartsActivity
 
-private const val TAG = "PictureControlActivity"
-
-class PictureControlActivity : CollapsingToolbarBaseActivity() {
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        supportFragmentManager
-            .beginTransaction()
-            .replace(
-                R.id.content_frame,
-                PictureControlFragment(),
-                TAG
-            )
-            .commit()
-    }
+class PictureControlActivity : BasePartsActivity() {
+    override val fragmentTag: String = "PictureControlActivity"
+    override fun createFragment(): Fragment = DisplaySettingsFragment()
 }

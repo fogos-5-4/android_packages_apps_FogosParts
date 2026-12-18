@@ -7,20 +7,23 @@ package org.lineageos.fogosparts
 
 import android.os.Bundle
 import androidx.preference.Preference
+import androidx.preference.PreferenceManager
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import org.lineageos.fogosparts.power.BatteryControlUtils
 import org.lineageos.fogosparts.power.BypassChargingUtils
 
 /**
- * Top-level MotoParts preference fragment hosting device control sections.
+ * Top-level MotoParts preference fragment showing device control sections.
  */
 class MotoPartsFragment : SettingsBasePreferenceFragment() {
 
     private var batteryPref: Preference? = null
+    private var displayPref: Preference? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.motoparts_settings, rootKey)
         batteryPref = findPreference("motoparts_battery")
+        displayPref = findPreference("motoparts_display")
     }
 
     override fun onResume() {
@@ -35,5 +38,11 @@ class MotoPartsFragment : SettingsBasePreferenceFragment() {
                 getString(R.string.charging_current_limit_pill_ma, limitMa)
             else -> getString(R.string.motoparts_battery_summary)
         }
+
+        val prefs = PreferenceManager.getDefaultSharedPreferences(ctx)
+        val kcalEnabled = prefs.getBoolean(PREF_KCAL_ENABLED, true)
+        displayPref?.setSummary(
+            if (kcalEnabled) R.string.motoparts_display_summary else R.string.kcal_enable_off
+        )
     }
 }

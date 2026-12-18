@@ -18,4 +18,15 @@
             android:targetClass="org.lineageos.fogosparts.power.BatterySettingsActivity" />
     </Preference>
 
+    <Preference
+        android:key="motoparts_display"
+        android:icon="@drawable/ic_motoparts_display"
+        android:title="@string/motoparts_display_nav_title"
+        android:summary="@string/motoparts_display_summary">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="org.lineageos.fogosparts"
+            android:targetClass="org.lineageos.fogosparts.display.DisplaySettingsActivity" />
+    </Preference>
+
 </PreferenceScreen>

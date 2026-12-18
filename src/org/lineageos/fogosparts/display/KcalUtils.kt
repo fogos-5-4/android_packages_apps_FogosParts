@@ -22,18 +22,19 @@ object KcalUtils {
     const val HUE_UI_MAX = 180
     const val SAT_UI_MIN = -100
     const val SAT_UI_MAX = 100
-    // Intensity and contrast can only be reduced: their HSIC hardware fields are
-    // 8-bit, so the neutral value (255) is already the maximum. Anything above
-    // 255 is masked off and wraps.
+    const val CONT_UI_MIN = -100
+    const val CONT_UI_MAX = 100
+    // Intensity reduces display luminance smoothly via DSPP PCC RGB gain (256 down to 30)
     const val RED_UI_MIN = -100
     const val RED_UI_MAX = 0
 
     // Kernel ranges / defaults (from the display driver)
     private const val HUE_KMAX = 1536        // 0..1536 == 0..360 degrees
-    private const val SAT_KMIN = 128
-    private const val SAT_KMAX = 383
+    private const val ADJ_KMIN = 128
+    private const val ADJ_KMAX = 383
     private const val ADJ_KDEFAULT = 255
-    private const val VAL_KMAX = 255         // PA_VAL_MASK / PA_CONT_MASK are 8-bit
+    private const val PCC_MIN = 30
+    private const val PCC_DEFAULT = 256
 
     private fun node(name: String) = "$KCAL_DIR/$name"
 
@@ -51,23 +52,29 @@ object KcalUtils {
         return FileUtils.writeLine(node("kcal_hue"), (deg * HUE_KMAX / 360).toString())
     }
 
+    private fun adjToKernel(ui: Int): Int =
+        (ADJ_KDEFAULT + ui * (ADJ_KMAX - ADJ_KDEFAULT) / SAT_UI_MAX)
+            .coerceIn(ADJ_KMIN, ADJ_KMAX)
+
     // Saturation: UI -100..100 -> kernel 128..383 (neutral 255)
-    fun setSat(ui: Int): Boolean {
-        val k = (ADJ_KDEFAULT + ui * (SAT_KMAX - ADJ_KDEFAULT) / SAT_UI_MAX)
-            .coerceIn(SAT_KMIN, SAT_KMAX)
-        return FileUtils.writeLine(node("kcal_sat"), k.toString())
+    fun setSat(ui: Int): Boolean =
+        FileUtils.writeLine(node("kcal_sat"), adjToKernel(ui).toString())
+
+    // Intensity: UI -100..0 -> DSPP PCC RGB gain 30..256 (neutral 256) + kcal_val
+    fun setVal(ui: Int): Boolean {
+        val clamped = ui.coerceIn(RED_UI_MIN, RED_UI_MAX)
+        val pccGain = (PCC_DEFAULT + clamped * (PCC_DEFAULT - PCC_MIN) / -RED_UI_MIN)
+            .coerceIn(PCC_MIN, PCC_DEFAULT)
+        val pccOk = FileUtils.writeLine(node("kcal"), "$pccGain $pccGain $pccGain")
+        val hsicVal = (ADJ_KDEFAULT + clamped * (ADJ_KDEFAULT - ADJ_KMIN) / -RED_UI_MIN)
+            .coerceIn(ADJ_KMIN, ADJ_KDEFAULT)
+        val hsicOk = FileUtils.writeLine(node("kcal_val"), hsicVal.toString())
+        return pccOk || hsicOk
     }
 
-    // Intensity / contrast: UI -100..0 -> kernel 128..255 (neutral 255 = max)
-    private fun reduceToKernel(ui: Int): Int =
-        (ADJ_KDEFAULT + ui * (VAL_KMAX - ADJ_KDEFAULT) / -RED_UI_MIN)
-            .coerceIn(SAT_KMIN, VAL_KMAX)
-
-    fun setVal(ui: Int): Boolean =
-        FileUtils.writeLine(node("kcal_val"), reduceToKernel(ui).toString())
-
+    // Contrast: UI -100..100 -> kernel 128..383 (neutral 255)
     fun setCont(ui: Int): Boolean =
-        FileUtils.writeLine(node("kcal_cont"), reduceToKernel(ui).toString())
+        FileUtils.writeLine(node("kcal_cont"), adjToKernel(ui).toString())
 
     // Back to the driver defaults
     fun resetToDefaults(): Boolean {
