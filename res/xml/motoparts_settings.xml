@@ -40,4 +40,37 @@
             android:targetClass="org.lineageos.fogosparts.audio.AudioSettingsActivity" />
     </Preference>
 
+    <Preference
+        android:key="motoparts_kernel"
+        android:icon="@drawable/ic_motoparts_kernel"
+        android:title="@string/motoparts_kernel_nav_title"
+        android:summary="@string/motoparts_kernel_summary">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="org.lineageos.fogosparts"
+            android:targetClass="org.lineageos.fogosparts.kernel.KernelManagerActivity" />
+    </Preference>
+
+    <Preference
+        android:key="motoparts_gpu"
+        android:icon="@drawable/ic_motoparts_gpu"
+        android:title="@string/motoparts_gpu_nav_title"
+        android:summary="@string/motoparts_gpu_summary">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="org.lineageos.fogosparts"
+            android:targetClass="org.lineageos.fogosparts.kernel.GpuManagerActivity" />
+    </Preference>
+
+    <Preference
+        android:key="motoparts_profiles"
+        android:icon="@drawable/ic_speed"
+        android:title="@string/motoparts_profiles_nav_title"
+        android:summary="@string/motoparts_profiles_summary">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="org.lineageos.fogosparts"
+            android:targetClass="org.lineageos.fogosparts.kernel.ProfilesActivity" />
+    </Preference>
+
 </PreferenceScreen>

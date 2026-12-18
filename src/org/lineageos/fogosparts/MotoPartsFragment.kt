@@ -10,23 +10,32 @@ import androidx.preference.Preference
 import androidx.preference.PreferenceManager
 import com.android.settingslib.widget.SettingsBasePreferenceFragment
 import org.lineageos.fogosparts.audio.ViperAudioController
+import org.lineageos.fogosparts.kernel.GpuControlUtils
+import org.lineageos.fogosparts.kernel.KernelControlUtils
+import org.lineageos.fogosparts.kernel.ProfileControlUtils
 import org.lineageos.fogosparts.power.BatteryControlUtils
 import org.lineageos.fogosparts.power.BypassChargingUtils
 
 /**
- * Top-level MotoParts preference fragment showing device control sections.
+ * Top-level MotoParts preference fragment showing Battery and Display sections.
  */
 class MotoPartsFragment : SettingsBasePreferenceFragment() {
 
     private var batteryPref: Preference? = null
     private var displayPref: Preference? = null
     private var audioPref: Preference? = null
+    private var kernelPref: Preference? = null
+    private var gpuPref: Preference? = null
+    private var profilesPref: Preference? = null
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         setPreferencesFromResource(R.xml.motoparts_settings, rootKey)
         batteryPref = findPreference("motoparts_battery")
         displayPref = findPreference("motoparts_display")
         audioPref = findPreference("motoparts_audio")
+        kernelPref = findPreference("motoparts_kernel")
+        gpuPref = findPreference("motoparts_gpu")
+        profilesPref = findPreference("motoparts_profiles")
     }
 
     override fun onResume() {
@@ -52,5 +61,23 @@ class MotoPartsFragment : SettingsBasePreferenceFragment() {
         audioPref?.setSummary(
             if (v4aOn) R.string.motoparts_audio_summary_on else R.string.motoparts_audio_summary_off
         )
+
+        val littleMax = KernelControlUtils.formatFreqKhz(
+            KernelControlUtils.getMaxFreq(KernelControlUtils.Cluster.LITTLE)
+        )
+        val bigMax = KernelControlUtils.formatFreqKhz(
+            KernelControlUtils.getMaxFreq(KernelControlUtils.Cluster.BIG)
+        )
+        val littleGov = KernelControlUtils.getGovernor(KernelControlUtils.Cluster.LITTLE)
+        val onlineCount = KernelControlUtils.getOnlineCoreCount()
+        kernelPref?.summary = "$littleMax / $bigMax \u2022 $littleGov \u2022 " +
+            getString(R.string.kernel_cores_online_fmt, onlineCount, KernelControlUtils.TOTAL_CORES)
+
+        val gpuMax = GpuControlUtils.formatFreqMhz(GpuControlUtils.getMaxFreqHz())
+        val gpuGov = GpuControlUtils.getGovernor()
+        gpuPref?.summary = "$gpuMax \u2022 $gpuGov"
+
+        val profileTitle = getString(ProfileControlUtils.getTitleRes(ProfileControlUtils.getMode(ctx)))
+        profilesPref?.summary = profileTitle
     }
 }

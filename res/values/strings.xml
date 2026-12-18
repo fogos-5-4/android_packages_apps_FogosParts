@@ -10,9 +10,9 @@
     <string name="motoparts_title">MotoParts</string>
     <string name="motoparts_summary">Battery, display, audio &amp; kernel controls</string>
     <string name="motoparts_battery_nav_title">Battery</string>
+    <string name="motoparts_display_nav_title">Display</string>
     <string name="motoparts_battery_title">Battery &amp; Charging</string>
     <string name="motoparts_battery_summary">Charging speed, temperature limit &amp; bypass</string>
-    <string name="motoparts_display_nav_title">Display</string>
     <string name="motoparts_display_title">Display &amp; Colour</string>
     <string name="motoparts_display_summary">KCAL display calibration &amp; colour tuning</string>
 
@@ -180,4 +180,76 @@
     <string name="motoparts_audio_clear_speaker_start">Start</string>
     <string name="motoparts_audio_clear_speaker_stop">Stop</string>
     <string name="motoparts_audio_clear_speaker_tip">Disconnect headphones, place speaker grille facing down, and run for 30s to push moisture or dust out.</string>
+
+    <!-- Kernel Manager, Core Control, GPU Manager & Profiles -->
+    <string name="motoparts_kernel_nav_title">Kernel Manager</string>
+    <string name="motoparts_kernel_title">Kernel Manager</string>
+    <string name="motoparts_kernel_summary">Manage CPU governor and frequency scaling for all CPU clusters. Changes may affect performance and battery life.</string>
+    <string name="kernel_section_cpu">CPU</string>
+    <string name="kernel_cluster_little">Little (0\u20135)</string>
+    <string name="kernel_cluster_big">Big (6\u20137)</string>
+    <string name="kernel_min_freq">Minimum Frequency</string>
+    <string name="kernel_max_freq">Maximum Frequency</string>
+    <string name="kernel_governor">CPU Governor</string>
+    <string name="kernel_core_control_row">Core Control</string>
+    <string name="kernel_cores_online_fmt">%1$d of %2$d cores online</string>
+    <string name="kernel_section_general">General</string>
+    <string name="kernel_apply_on_boot">Apply on Boot</string>
+    <string name="kernel_apply_on_boot_summary">Automatically apply these settings when the device boots</string>
+    <string name="kernel_reset_defaults">Reset to defaults</string>
+    <string name="kernel_reset_done">Restored default frequencies and governor</string>
+    <string name="kernel_write_failed">Couldn\'t update kernel node</string>
+    <string name="kernel_select_min_freq">Select minimum frequency</string>
+    <string name="kernel_select_max_freq">Select maximum frequency</string>
+    <string name="kernel_select_governor">Select governor</string>
+    <string name="kernel_default_freq_fmt">Default \u2022 %1$s</string>
+
+    <!-- Core Control -->
+    <string name="motoparts_core_control_title">Core Control</string>
+    <string name="core_control_summary">Advanced CPU control. Turning off cores may save battery or thermal load, but may affect performance and stability.</string>
+    <string name="core_control_rule">At least one little core must remain online at all times.</string>
+    <string name="core_little_header">Little (CPU 0\u20135)</string>
+    <string name="core_big_header">Big (CPU 6\u20137)</string>
+    <string name="core_name_fmt">Core %1$d</string>
+    <string name="core_always_online">Always online</string>
+    <string name="core_online">Online</string>
+    <string name="core_offline">Offline</string>
+    <string name="core_online_freq_fmt">Online \u2022 %1$s</string>
+
+    <!-- GPU Manager -->
+    <string name="motoparts_gpu_nav_title">GPU Manager</string>
+    <string name="motoparts_gpu_title">GPU Manager</string>
+    <string name="motoparts_gpu_summary">Manage GPU frequencies and power settings</string>
+    <string name="gpu_live_status_header">Live GPU status</string>
+    <string name="gpu_hw_subtitle">SM6375 \u2022 Adreno KGSL</string>
+    <string name="gpu_stat_freq_label">Freq</string>
+    <string name="gpu_stat_load_label">Load</string>
+    <string name="gpu_stat_temp_label">Temp</string>
+    <string name="gpu_stat_thermal_label">Thermal</string>
+    <string name="gpu_stat_thermal_fmt">Lv %1$d</string>
+    <string name="gpu_settings_header">GPU Settings</string>
+    <string name="gpu_min_freq">Minimum frequency</string>
+    <string name="gpu_max_freq">Maximum frequency</string>
+    <string name="gpu_governor">GPU governor</string>
+    <string name="gpu_bus_split">Bus Split</string>
+    <string name="gpu_bus_split_summary">Enable GPU bus splitting</string>
+    <string name="gpu_bus_split_summary_default">System default (PowerHAL)</string>
+    <string name="gpu_bus_split_summary_on">Locked on \u2022 Independent bus scaling</string>
+    <string name="gpu_bus_split_summary_off">Locked off \u2022 Coupled bus clocks</string>
+    <string name="gpu_reset_done">Restored default GPU settings</string>
+
+    <!-- Profiles -->
+    <string name="motoparts_profiles_nav_title">Profiles</string>
+    <string name="motoparts_profiles_title">Profiles</string>
+    <string name="motoparts_profiles_summary">Kernel performance and power profiles</string>
+    <string name="profiles_mode_header">Profile mode</string>
+    <string name="profile_disabled_title">Disabled</string>
+    <string name="profile_battery_title">Battery</string>
+    <string name="profile_balanced_title">Balanced</string>
+    <string name="profile_performance_title">Performance</string>
+    <string name="profile_disabled_desc">Uses system default CPU/GPU clocks and thermal policy</string>
+    <string name="profile_battery_desc">Caps peak Little/Big &amp; GPU frequencies to extend battery life</string>
+    <string name="profile_balanced_desc">Smooth everyday responsiveness with efficient frequency scaling</string>
+    <string name="profile_performance_desc">Prioritize peak responsiveness and sustained throughput</string>
+    <string name="profiles_qs_hint">You can also add the Profiles Quick Settings tile to cycle modes from the shade.</string>
 </resources>

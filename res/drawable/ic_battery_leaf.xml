@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Battery outline + inner cutout -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M10,2H14V4H15.5C16.33,4 17,4.67 17,5.5V19.5C17,20.33 16.33,21 15.5,21H8.5C7.67,21 7,20.33 7,19.5V5.5C7,4.67 7.67,4 8.5,4H10V2ZM8.8,6.2C8.8,5.98 8.98,5.8 9.2,5.8H14.8C15.02,5.8 15.2,5.98 15.2,6.2V18.8C15.2,19.02 15.02,19.2 14.8,19.2H9.2C8.98,19.2 8.8,19.02 8.8,18.8V6.2Z" />
+    <!-- Centered leaf inside battery -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M10.1,16.4L10.6,14.6C9.7,13.6 9.8,11.8 10.9,10.5C11.9,9.3 13.5,8.8 14.4,8.8C14.5,10.3 14.0,12.5 12.6,13.8C12.0,14.4 11.4,14.6 11.1,14.6C11.6,13.5 12.4,12.1 13.2,11.0C12.1,11.8 11.2,13.0 10.7,14.2L10.1,16.4Z" />
+</vector>

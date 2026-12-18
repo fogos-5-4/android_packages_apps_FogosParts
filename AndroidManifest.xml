@@ -106,5 +106,41 @@
             android:label="@string/motoparts_display_title"
             android:exported="false" />
 
+        <!-- MotoParts Kernel Manager -->
+        <activity
+            android:name=".kernel.KernelManagerActivity"
+            android:label="@string/motoparts_kernel_title"
+            android:exported="false" />
+
+        <!-- MotoParts Core Control -->
+        <activity
+            android:name=".kernel.CoreControlActivity"
+            android:label="@string/motoparts_core_control_title"
+            android:exported="false" />
+
+        <!-- MotoParts GPU Manager -->
+        <activity
+            android:name=".kernel.GpuManagerActivity"
+            android:label="@string/motoparts_gpu_title"
+            android:exported="false" />
+
+        <!-- MotoParts Profiles -->
+        <activity
+            android:name=".kernel.ProfilesActivity"
+            android:label="@string/motoparts_profiles_title"
+            android:exported="false" />
+
+        <!-- Profiles Quick Settings Tile -->
+        <service
+            android:name=".kernel.ProfilesTileService"
+            android:icon="@drawable/ic_speed"
+            android:label="@string/motoparts_profiles_title"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
     </application>
 </manifest>
