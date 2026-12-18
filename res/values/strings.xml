@@ -9,21 +9,54 @@
     <!-- MotoParts -->
     <string name="motoparts_title">MotoParts</string>
     <string name="motoparts_summary">Battery, display, audio &amp; kernel controls</string>
+    <string name="motoparts_battery_nav_title">Battery</string>
+    <string name="motoparts_battery_title">Battery &amp; Charging</string>
+    <string name="motoparts_battery_summary">Charging speed, temperature limit &amp; bypass</string>
+
+    <!-- Hero & Status -->
+    <string name="battery_status_format">%1$d%% \u2022 %2$s</string>
+    <string name="battery_status_bypass">Bypass active</string>
+    <string name="battery_target_format">%1$s \u2022 %2$s</string>
+    <string name="battery_target_limit_ma">%1$.1fA limit</string>
+    <string name="battery_target_limit_system">System limit</string>
+    <string name="battery_target_thermal_c">%1$d\u00b0C ceiling</string>
+    <string name="battery_target_thermal_system">System thermal</string>
+    <string name="battery_stat_current_label">Current</string>
+    <string name="battery_stat_power_label">Power</string>
+    <string name="battery_stat_temp_label">Temp</string>
+    <string name="battery_stat_current_value">%1$d mA</string>
+    <string name="battery_stat_power_value">%1$.1f W</string>
+    <string name="battery_stat_temp_value">%1$.1f\u00b0C</string>
+
+    <!-- Charging Control -->
+    <string name="charging_control_section_title">Charging Control</string>
+    <string name="charging_current_limit_title">Charging Current Limit</string>
+    <string name="charging_current_limit_summary_manual">Set maximum charging current (500\u20134000 mA)</string>
+    <string name="charging_current_limit_summary_system">Controlled normally by system</string>
+    <string name="charging_current_limit_pill_ma">%1$d mA</string>
+    <string name="charging_pill_system">System</string>
+    <string name="quick_presets_title">Quick Presets</string>
+    <string name="preset_slow">Slow</string>
+    <string name="preset_turbo">Turbo</string>
+    <string name="preset_default">Default</string>
+    <string name="reset_to_system_default">Reset to system default</string>
+
+    <!-- Thermal Ceiling -->
+    <string name="thermal_ceiling_title">Thermal Ceiling</string>
+    <string name="thermal_ceiling_summary_active">Throttles at %1$d\u00b0C and resumes at %2$d\u00b0C</string>
+    <string name="thermal_ceiling_summary_throttling">Throttling active (above %1$d\u00b0C)</string>
+    <string name="thermal_ceiling_summary_system">Managed by system thermal policy</string>
+    <string name="thermal_ceiling_pill_c">%1$d \u00b0C</string>
 
     <!-- Bypass Charging -->
-    <string name="bypass_charging_title">Bypass charging</string>
+    <string name="bypass_charging_title">Bypass Charging</string>
     <string name="bypass_charging_summary">Power the phone directly from the charger</string>
-    <string name="bypass_charging_slider_title">Bypass charging mode</string>
-    <string name="bypass_charging_mode_0_title">Normal charging (0)</string>
-    <string name="bypass_charging_mode_0_desc">Charges the battery normally, at the usual rate.</string>
-    <string name="bypass_charging_mode_1_title">Bypass charging (1)</string>
-    <string name="bypass_charging_mode_1_desc">Phone runs off the charger only, 0 mA to the battery. Ideal for gaming.</string>
+    <string name="bypass_charging_switch_title">Enable Bypass Charging</string>
+    <string name="bypass_charging_switch_off">Off \u2014 normal battery charging</string>
+    <string name="bypass_charging_switch_on">On \u2014 powering device directly from charger</string>
     <string name="bypass_charging_mode_0_short">Normal (0)</string>
     <string name="bypass_charging_mode_1_short">Bypass (1)</string>
-    <string name="bypass_charging_status_normal">Status: normal charging</string>
-    <string name="bypass_charging_status_bypass">Status: bypassing battery</string>
-    <string name="bypass_charging_unplugged">No charger connected — the setting takes effect when you plug in.</string>
-    <string name="bypass_charging_footer">Powers the phone directly from the charger without charging the battery. Reduces heat and battery wear during intensive tasks. Battery protection (temperature and voltage limits) stays fully active.</string>
+    <string name="bypass_charging_write_failed">Couldn\'t update charging control node</string>
 
     <!-- Picture control (KCAL) -->
     <string name="picture_control_title">Picture control</string>

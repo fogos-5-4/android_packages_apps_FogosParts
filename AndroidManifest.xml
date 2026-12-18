@@ -58,21 +58,20 @@
                 android:resource="@string/motoparts_summary" />
         </activity>
 
-        <!-- Bypass Charging Activity -->
+        <!-- MotoParts Battery Section -->
+        <activity
+            android:name=".power.BatterySettingsActivity"
+            android:label="@string/motoparts_battery_title"
+            android:exported="false" />
+
+        <!-- Bypass Charging Activity (kept for QS tile preferences) -->
         <activity
             android:name=".power.BypassChargingActivity"
-            android:label="@string/bypass_charging_title"
+            android:label="@string/motoparts_battery_title"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.android.settings.action.IA_SETTINGS" />
                 <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
             </intent-filter>
-            <meta-data
-                android:name="com.android.settings.category"
-                android:value="com.android.settings.category.ia.battery" />
-            <meta-data
-                android:name="com.android.settings.summary"
-                android:resource="@string/bypass_charging_summary" />
         </activity>
 
         <!-- Bypass Charging Quick Settings Tile -->

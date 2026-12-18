@@ -12,6 +12,20 @@ const val PREF_BYPASS_CHARGING_MODE = "bypass_charging_mode"
 const val BYPASS_CHARGING_NODE =
     "/sys/module/qpnp_adaptive_charge/parameters/charging_enabled"
 
+// Moto G34 (fogos) mmi-smbcharger-iio battery power_supply nodes.
+const val BATTERY_SYSFS_DIR = "/sys/class/power_supply/battery"
+const val BATTERY_CURRENT_MAX_NODE = "$BATTERY_SYSFS_DIR/current_max"
+const val BATTERY_CURRENT_NOW_NODE = "$BATTERY_SYSFS_DIR/current_now"
+const val BATTERY_VOLTAGE_NOW_NODE = "$BATTERY_SYSFS_DIR/voltage_now"
+const val BATTERY_TEMP_NODE = "$BATTERY_SYSFS_DIR/temp"
+const val BATTERY_CAPACITY_NODE = "$BATTERY_SYSFS_DIR/capacity"
+const val BATTERY_STATUS_NODE = "$BATTERY_SYSFS_DIR/status"
+
+// SharedPreferences keys for battery charging current limit and thermal ceiling.
+// -1 means managed by the system normally.
+const val PREF_CHARGE_CURRENT_LIMIT_MA = "charge_current_limit_ma"
+const val PREF_THERMAL_CEILING_C = "thermal_ceiling_c"
+
 // --- Picture control (KCAL) ---
 // Exposed by the SDE display driver at /sys/devices/platform/kcal_ctrl.0/
 // (kernel: techpack: display: sde: Introduce KCAL color control)
