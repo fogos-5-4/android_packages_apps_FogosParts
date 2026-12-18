@@ -10,3 +10,5 @@ PRODUCT_PACKAGES += \
 
 # SEPolicy for the sysfs node writes
 BOARD_VENDOR_SEPOLICY_DIRS += packages/apps/FogosParts/sepolicy/vendor
+SYSTEM_EXT_PUBLIC_SEPOLICY_DIRS += packages/apps/FogosParts/sepolicy/system_ext/public
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += packages/apps/FogosParts/sepolicy/system_ext/private
