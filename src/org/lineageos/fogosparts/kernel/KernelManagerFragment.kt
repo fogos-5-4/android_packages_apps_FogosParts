@@ -7,7 +7,6 @@ package org.lineageos.fogosparts.kernel
 
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -15,22 +14,45 @@ import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.android.settingslib.widget.theme.R as ThemeR
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.slider.Slider
 import java.util.Locale
 import org.lineageos.fogosparts.R
+import org.lineageos.fogosparts.UiUtils
 
+/**
+ * Axion-style CPU Kernel Manager for SM6375 (Moto G34 / fogos):
+ * - Live scrolling Clock & Temperature graph with CPU (0-5) / CPU (6, 7) tabs
+ * - CPU (0-5) and CPU (6, 7): Minimum/Maximum Frequency sliders + CPU governor radio dialog
+ * - System / Manual indicator pill per cluster (System = PowerHAL manages automatically)
+ * - Core Control link + Reset to defaults button (unlocks PowerHAL and clears Settings.Secure)
+ *
+ * Sliders always show the user's configured target from Settings.Secure (never overwritten by
+ * periodic live polling). Only the live graph and clock/temp text update every 1.2s.
+ */
 class KernelManagerFragment : Fragment() {
 
+    private data class CpuClusterViews(
+        val cluster: KernelControlUtils.Cluster,
+        val freqs: List<Int>,
+        val modePill: TextView,
+        val minValue: TextView,
+        val minSlider: Slider,
+        val minFloor: TextView,
+        val minCeil: TextView,
+        val maxValue: TextView,
+        val maxSlider: Slider,
+        val maxFloor: TextView,
+        val maxCeil: TextView,
+        val govRow: View,
+        val govValue: TextView,
+    )
+
     private val handler = Handler(Looper.getMainLooper())
-    private var selectedCluster = KernelControlUtils.Cluster.LITTLE
+    private var graphCluster = KernelControlUtils.Cluster.LITTLE
     private var isUpdatingUi = false
 
     private val clockHistory = mapOf(
@@ -45,24 +67,17 @@ class KernelManagerFragment : Fragment() {
     private lateinit var telemetryGraph: LiveTelemetryGraphView
     private lateinit var graphClockText: TextView
     private lateinit var graphTempText: TextView
-    private lateinit var liveFreqPill: TextView
-    private lateinit var pillLittle: FrameLayout
-    private lateinit var pillBig: FrameLayout
-    private lateinit var iconLittle: ImageView
-    private lateinit var iconBig: ImageView
-    private lateinit var labelLittle: TextView
-    private lateinit var labelBig: TextView
+    private lateinit var graphTabLittle: TextView
+    private lateinit var graphTabBig: TextView
+    private lateinit var graphTabs: List<TextView>
 
-    private lateinit var valueMinFreq: TextView
-    private lateinit var valueMaxFreq: TextView
-    private lateinit var valueGovernor: TextView
+    private lateinit var littleViews: CpuClusterViews
+    private lateinit var bigViews: CpuClusterViews
     private lateinit var valueCoreControl: TextView
-    private lateinit var bootCard: View
-    private lateinit var bootSwitch: MaterialSwitch
 
     private val refreshRunnable = object : Runnable {
         override fun run() {
-            refreshValues()
+            refreshLiveTelemetry()
             handler.postDelayed(this, REFRESH_INTERVAL_MS)
         }
     }
@@ -79,57 +94,70 @@ class KernelManagerFragment : Fragment() {
         telemetryGraph = view.findViewById(R.id.cpu_telemetry_graph)
         graphClockText = view.findViewById(R.id.cpu_graph_clock_text)
         graphTempText = view.findViewById(R.id.cpu_graph_temp_text)
-        liveFreqPill = view.findViewById(R.id.kernel_cluster_live_pill)
-        pillLittle = view.findViewById(R.id.cluster_pill_little)
-        pillBig = view.findViewById(R.id.cluster_pill_big)
-        iconLittle = view.findViewById(R.id.cluster_icon_little)
-        iconBig = view.findViewById(R.id.cluster_icon_big)
-        labelLittle = view.findViewById(R.id.cluster_label_little)
-        labelBig = view.findViewById(R.id.cluster_label_big)
+        graphTabLittle = view.findViewById(R.id.graph_tab_little)
+        graphTabBig = view.findViewById(R.id.graph_tab_big)
+        graphTabs = listOf(graphTabLittle, graphTabBig)
 
-        valueMinFreq = view.findViewById(R.id.value_min_freq)
-        valueMaxFreq = view.findViewById(R.id.value_max_freq)
-        valueGovernor = view.findViewById(R.id.value_governor)
+        littleViews = CpuClusterViews(
+            cluster = KernelControlUtils.Cluster.LITTLE,
+            freqs = KernelControlUtils.getAvailableFrequencies(KernelControlUtils.Cluster.LITTLE),
+            modePill = view.findViewById(R.id.pill_little_mode),
+            minValue = view.findViewById(R.id.value_little_min_freq),
+            minSlider = view.findViewById(R.id.slider_little_min_freq),
+            minFloor = view.findViewById(R.id.label_little_min_floor),
+            minCeil = view.findViewById(R.id.label_little_min_ceil),
+            maxValue = view.findViewById(R.id.value_little_max_freq),
+            maxSlider = view.findViewById(R.id.slider_little_max_freq),
+            maxFloor = view.findViewById(R.id.label_little_max_floor),
+            maxCeil = view.findViewById(R.id.label_little_max_ceil),
+            govRow = view.findViewById(R.id.row_little_governor),
+            govValue = view.findViewById(R.id.value_little_governor),
+        )
+        bigViews = CpuClusterViews(
+            cluster = KernelControlUtils.Cluster.BIG,
+            freqs = KernelControlUtils.getAvailableFrequencies(KernelControlUtils.Cluster.BIG),
+            modePill = view.findViewById(R.id.pill_big_mode),
+            minValue = view.findViewById(R.id.value_big_min_freq),
+            minSlider = view.findViewById(R.id.slider_big_min_freq),
+            minFloor = view.findViewById(R.id.label_big_min_floor),
+            minCeil = view.findViewById(R.id.label_big_min_ceil),
+            maxValue = view.findViewById(R.id.value_big_max_freq),
+            maxSlider = view.findViewById(R.id.slider_big_max_freq),
+            maxFloor = view.findViewById(R.id.label_big_max_floor),
+            maxCeil = view.findViewById(R.id.label_big_max_ceil),
+            govRow = view.findViewById(R.id.row_big_governor),
+            govValue = view.findViewById(R.id.value_big_governor),
+        )
         valueCoreControl = view.findViewById(R.id.value_core_control)
-        bootCard = view.findViewById(R.id.kernel_boot_card)
-        bootSwitch = view.findViewById(R.id.kernel_boot_switch)
 
-        view.findViewById<View>(R.id.cluster_tab_little).setOnClickListener {
-            selectCluster(KernelControlUtils.Cluster.LITTLE)
-        }
-        view.findViewById<View>(R.id.cluster_tab_big).setOnClickListener {
-            selectCluster(KernelControlUtils.Cluster.BIG)
-        }
+        configureCpuCluster(littleViews)
+        configureCpuCluster(bigViews)
 
-        view.findViewById<View>(R.id.row_min_freq).setOnClickListener { showFrequencyPicker(isMin = true) }
-        view.findViewById<View>(R.id.row_max_freq).setOnClickListener { showFrequencyPicker(isMin = false) }
-        view.findViewById<View>(R.id.row_governor).setOnClickListener { showGovernorPicker() }
+        graphTabLittle.setOnClickListener { selectGraphCluster(KernelControlUtils.Cluster.LITTLE) }
+        graphTabBig.setOnClickListener { selectGraphCluster(KernelControlUtils.Cluster.BIG) }
+
         view.findViewById<View>(R.id.row_core_control).setOnClickListener {
             startActivity(Intent(requireContext(), CoreControlActivity::class.java))
-        }
-
-        bootCard.setOnClickListener { bootSwitch.isChecked = !bootSwitch.isChecked }
-        bootSwitch.setOnCheckedChangeListener { _, checked ->
-            if (isUpdatingUi) return@setOnCheckedChangeListener
-            bootSwitch.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            KernelControlUtils.setApplyOnBoot(requireContext(), checked)
         }
 
         view.findViewById<MaterialButton>(R.id.btn_kernel_reset).setOnClickListener { btn ->
             btn.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
             KernelControlUtils.resetToDefaults(requireContext())
-            refreshValues()
+            syncAllControls()
+            refreshLiveTelemetry()
             Toast.makeText(requireContext(), R.string.kernel_reset_done, Toast.LENGTH_SHORT).show()
         }
 
-        updateClusterTabs()
+        updateGraphTabs()
         syncGraphRangeAndSeries()
-        refreshValues()
+        syncAllControls()
+        refreshLiveTelemetry()
     }
 
     override fun onResume() {
         super.onResume()
-        refreshValues()
+        syncAllControls()
+        refreshLiveTelemetry()
         handler.removeCallbacks(refreshRunnable)
         handler.postDelayed(refreshRunnable, REFRESH_INTERVAL_MS)
     }
@@ -139,165 +167,197 @@ class KernelManagerFragment : Fragment() {
         handler.removeCallbacks(refreshRunnable)
     }
 
-    private fun selectCluster(cluster: KernelControlUtils.Cluster) {
-        if (selectedCluster == cluster) return
-        selectedCluster = cluster
-        pillLittle.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        updateClusterTabs()
+    private fun selectGraphCluster(cluster: KernelControlUtils.Cluster) {
+        if (graphCluster == cluster) return
+        graphCluster = cluster
+        telemetryGraph.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        updateGraphTabs()
         syncGraphRangeAndSeries()
-        refreshValues()
+        refreshLiveTelemetry()
+    }
+
+    private fun updateGraphTabs() {
+        val activeTab = if (graphCluster == KernelControlUtils.Cluster.LITTLE) {
+            graphTabLittle
+        } else {
+            graphTabBig
+        }
+        UiUtils.updatePresetPills(graphTabs, activeTab)
     }
 
     private fun syncGraphRangeAndSeries() {
-        val hwMin = KernelControlUtils.getHardwareMinFreq(selectedCluster).toFloat()
-        val hwMax = KernelControlUtils.getHardwareMaxFreq(selectedCluster).toFloat()
-        telemetryGraph.setClockRange(hwMin, hwMax)
+        telemetryGraph.setClockRange(
+            KernelControlUtils.getHardwareMinFreq(graphCluster).toFloat(),
+            KernelControlUtils.getHardwareMaxFreq(graphCluster).toFloat(),
+        )
         telemetryGraph.setTempRange(25f, 85f)
         telemetryGraph.setSeries(
-            clockHistory.getValue(selectedCluster),
-            tempHistory.getValue(selectedCluster),
+            clockHistory.getValue(graphCluster),
+            tempHistory.getValue(graphCluster),
         )
     }
 
-    private fun updateClusterTabs() {
-        val ctx = requireContext()
-        val onPrimary = ContextCompat.getColor(ctx, ThemeR.color.settingslib_materialColorOnPrimary)
-        val onSurface = ContextCompat.getColor(ctx, ThemeR.color.settingslib_materialColorOnSurface)
-        val onSurfaceVar = ContextCompat.getColor(ctx, ThemeR.color.settingslib_materialColorOnSurfaceVariant)
-
-        val littleSelected = selectedCluster == KernelControlUtils.Cluster.LITTLE
-        pillLittle.setBackgroundResource(
-            if (littleSelected) R.drawable.bg_preset_pill_selected else R.drawable.bg_preset_track
-        )
-        pillBig.setBackgroundResource(
-            if (!littleSelected) R.drawable.bg_preset_pill_selected else R.drawable.bg_preset_track
-        )
-        iconLittle.imageTintList = ColorStateList.valueOf(if (littleSelected) onPrimary else onSurfaceVar)
-        iconBig.imageTintList = ColorStateList.valueOf(if (!littleSelected) onPrimary else onSurfaceVar)
-        labelLittle.setTextColor(if (littleSelected) onSurface else onSurfaceVar)
-        labelBig.setTextColor(if (!littleSelected) onSurface else onSurfaceVar)
+    private fun configureDiscreteSlider(slider: Slider, count: Int) {
+        UiUtils.configureExpressiveSlider(slider, showTicks = false)
+        val maxIdx = (count - 1).coerceAtLeast(1)
+        slider.valueFrom = 0f
+        slider.valueTo = maxIdx.toFloat()
+        slider.stepSize = 1f
+        slider.isEnabled = count > 1
     }
 
-    private fun refreshValues() {
-        val ctx = context ?: return
-        val curFreq = KernelControlUtils.getCurrentFreq(selectedCluster)
-        val curTemp = KernelControlUtils.getCpuTempC(selectedCluster)
-        val minFreq = KernelControlUtils.getMinFreq(selectedCluster)
-        val maxFreq = KernelControlUtils.getMaxFreq(selectedCluster)
-        val gov = KernelControlUtils.getGovernor(selectedCluster)
-        val onlineCores = KernelControlUtils.getOnlineCoreCount()
+    private fun configureCpuCluster(views: CpuClusterViews) {
+        val freqs = views.freqs
+        val floorText = KernelControlUtils.formatFreqMhz(freqs.first())
+        val ceilText = KernelControlUtils.formatFreqMhz(freqs.last())
+        views.minFloor.text = floorText
+        views.minCeil.text = ceilText
+        views.maxFloor.text = floorText
+        views.maxCeil.text = ceilText
 
-        val freqText = KernelControlUtils.formatFreqKhz(curFreq)
-        liveFreqPill.text = freqText
-        graphClockText.text = "${getString(R.string.graph_clock_label)} \u2022 $freqText"
-        graphTempText.text = if (curTemp > 0f) {
-            String.format(Locale.US, "%s \u2022 %.1f \u00b0C", getString(R.string.graph_temp_label), curTemp)
-        } else {
-            "${getString(R.string.graph_temp_label)} \u2022 -- \u00b0C"
+        configureDiscreteSlider(views.minSlider, freqs.size)
+        configureDiscreteSlider(views.maxSlider, freqs.size)
+
+        views.minSlider.addOnChangeListener { slider, value, fromUser ->
+            if (!fromUser || isUpdatingUi) return@addOnChangeListener
+            UiUtils.performTickHaptic(slider)
+            val idx = value.toInt().coerceIn(0, freqs.lastIndex)
+            views.minValue.text = KernelControlUtils.formatFreqMhz(freqs[idx])
         }
-
-        // Sample both clusters so switching tabs shows live history immediately
-        for (cluster in KernelControlUtils.Cluster.values()) {
-            val f = if (cluster == selectedCluster) curFreq else KernelControlUtils.getCurrentFreq(cluster)
-            val t = if (cluster == selectedCluster) curTemp else KernelControlUtils.getCpuTempC(cluster)
-            val cBuf = clockHistory.getValue(cluster)
-            val tBuf = tempHistory.getValue(cluster)
-            if (cBuf.size >= LiveTelemetryGraphView.MAX_SAMPLES) cBuf.removeAt(0)
-            if (tBuf.size >= LiveTelemetryGraphView.MAX_SAMPLES) tBuf.removeAt(0)
-            cBuf.add(f.toFloat())
-            tBuf.add(t)
-        }
-        telemetryGraph.pushSample(curFreq.toFloat(), curTemp)
-
-        valueMinFreq.text = KernelControlUtils.formatFreqKhz(minFreq)
-        valueMaxFreq.text = KernelControlUtils.formatFreqKhz(maxFreq)
-        valueGovernor.text = gov
-        valueCoreControl.text = getString(
-            R.string.kernel_cores_online_fmt,
-            onlineCores,
-            KernelControlUtils.TOTAL_CORES,
-        )
-
-        isUpdatingUi = true
-        bootSwitch.isChecked = KernelControlUtils.isApplyOnBoot(ctx)
-        isUpdatingUi = false
-    }
-
-    private fun showFrequencyPicker(isMin: Boolean) {
-        val ctx = requireContext()
-        val freqs = KernelControlUtils.getAvailableFrequencies(selectedCluster)
-        val hwDefault = if (isMin) {
-            KernelControlUtils.getHardwareMinFreq(selectedCluster)
-        } else {
-            KernelControlUtils.getHardwareMaxFreq(selectedCluster)
-        }
-        val current = if (isMin) {
-            KernelControlUtils.getMinFreq(selectedCluster)
-        } else {
-            KernelControlUtils.getMaxFreq(selectedCluster)
-        }
-        val isCustom = if (isMin) {
-            KernelControlUtils.hasCustomMinFreq(ctx, selectedCluster)
-        } else {
-            KernelControlUtils.hasCustomMaxFreq(ctx, selectedCluster)
-        }
-
-        val defaultLabel = getString(
-            R.string.kernel_default_freq_fmt,
-            KernelControlUtils.formatFreqKhz(hwDefault),
-        )
-        val labels = (listOf(defaultLabel) + freqs.map { KernelControlUtils.formatFreqKhz(it) }).toTypedArray()
-        val checkedIdx = if (!isCustom && current == hwDefault) {
-            0
-        } else {
-            freqs.indexOf(current).let { if (it >= 0) it + 1 else 0 }
-        }
-
-        AlertDialog.Builder(ctx)
-            .setTitle(if (isMin) R.string.kernel_select_min_freq else R.string.kernel_select_max_freq)
-            .setSingleChoiceItems(labels, checkedIdx) { dialog, which ->
-                val ok = if (which == 0) {
-                    if (isMin) {
-                        KernelControlUtils.resetMinFreqToDefault(ctx, selectedCluster)
-                    } else {
-                        KernelControlUtils.resetMaxFreqToDefault(ctx, selectedCluster)
-                    }
-                } else {
-                    val chosen = freqs[which - 1]
-                    if (isMin) {
-                        KernelControlUtils.setMinFreq(ctx, selectedCluster, chosen)
-                    } else {
-                        KernelControlUtils.setMaxFreq(ctx, selectedCluster, chosen)
-                    }
-                }
-                if (!ok) {
-                    Toast.makeText(ctx, R.string.kernel_write_failed, Toast.LENGTH_SHORT).show()
-                }
-                refreshValues()
-                dialog.dismiss()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
-    }
-
-    private fun showGovernorPicker() {
-        val govs = KernelControlUtils.getAvailableGovernors(selectedCluster)
-        val current = KernelControlUtils.getGovernor(selectedCluster)
-        val labels = govs.toTypedArray()
-        val checkedIdx = govs.indexOf(current).coerceAtLeast(0)
-
-        AlertDialog.Builder(requireContext())
-            .setTitle(R.string.kernel_select_governor)
-            .setSingleChoiceItems(labels, checkedIdx) { dialog, which ->
-                val ok = KernelControlUtils.setGovernor(requireContext(), selectedCluster, govs[which])
+        views.minSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+            override fun onStartTrackingTouch(slider: Slider) {}
+            override fun onStopTrackingTouch(slider: Slider) {
+                val idx = slider.value.toInt().coerceIn(0, freqs.lastIndex)
+                val ok = KernelControlUtils.setMinFreq(requireContext(), views.cluster, freqs[idx])
                 if (!ok) {
                     Toast.makeText(requireContext(), R.string.kernel_write_failed, Toast.LENGTH_SHORT).show()
                 }
-                refreshValues()
+                syncCpuClusterUi(views)
+            }
+        })
+
+        views.maxSlider.addOnChangeListener { slider, value, fromUser ->
+            if (!fromUser || isUpdatingUi) return@addOnChangeListener
+            UiUtils.performTickHaptic(slider)
+            val idx = value.toInt().coerceIn(0, freqs.lastIndex)
+            views.maxValue.text = KernelControlUtils.formatFreqMhz(freqs[idx])
+        }
+        views.maxSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+            override fun onStartTrackingTouch(slider: Slider) {}
+            override fun onStopTrackingTouch(slider: Slider) {
+                val idx = slider.value.toInt().coerceIn(0, freqs.lastIndex)
+                val ok = KernelControlUtils.setMaxFreq(requireContext(), views.cluster, freqs[idx])
+                if (!ok) {
+                    Toast.makeText(requireContext(), R.string.kernel_write_failed, Toast.LENGTH_SHORT).show()
+                }
+                syncCpuClusterUi(views)
+            }
+        })
+
+        views.govRow.setOnClickListener { showCpuGovernorPicker(views) }
+    }
+
+    private fun syncAllControls() {
+        syncCpuClusterUi(littleViews)
+        syncCpuClusterUi(bigViews)
+        valueCoreControl.text = getString(
+            R.string.kernel_cores_online_fmt,
+            KernelControlUtils.getOnlineCoreCount(),
+            KernelControlUtils.TOTAL_CORES,
+        )
+    }
+
+    private fun syncCpuClusterUi(views: CpuClusterViews) {
+        val ctx = context ?: return
+        val freqs = views.freqs
+        val minFreq = KernelControlUtils.getConfiguredMinFreq(ctx, views.cluster)
+        val maxFreq = KernelControlUtils.getConfiguredMaxFreq(ctx, views.cluster)
+        val minIdx = nearestIndex(freqs, minFreq)
+        val maxIdx = nearestIndex(freqs, maxFreq)
+        val isManual = KernelControlUtils.isClusterManual(ctx, views.cluster)
+
+        isUpdatingUi = true
+        views.minSlider.value = minIdx.toFloat()
+        views.maxSlider.value = maxIdx.toFloat()
+        views.minValue.text = KernelControlUtils.formatFreqMhz(freqs[minIdx])
+        views.maxValue.text = KernelControlUtils.formatFreqMhz(freqs[maxIdx])
+        views.govValue.text = KernelControlUtils.getGovernor(views.cluster)
+        views.modePill.setText(if (isManual) R.string.kernel_mode_manual else R.string.kernel_mode_system)
+        isUpdatingUi = false
+    }
+
+    private fun refreshLiveTelemetry() {
+        if (context == null) return
+
+        val littleFreq = KernelControlUtils.getCurrentFreq(KernelControlUtils.Cluster.LITTLE)
+        val littleTemp = KernelControlUtils.getCpuTempC(KernelControlUtils.Cluster.LITTLE)
+        val bigFreq = KernelControlUtils.getCurrentFreq(KernelControlUtils.Cluster.BIG)
+        val bigTemp = KernelControlUtils.getCpuTempC(KernelControlUtils.Cluster.BIG)
+
+        appendSample(KernelControlUtils.Cluster.LITTLE, littleFreq.toFloat(), littleTemp)
+        appendSample(KernelControlUtils.Cluster.BIG, bigFreq.toFloat(), bigTemp)
+
+        val (activeFreq, activeTemp) = if (graphCluster == KernelControlUtils.Cluster.LITTLE) {
+            littleFreq to littleTemp
+        } else {
+            bigFreq to bigTemp
+        }
+        val freqText = KernelControlUtils.formatFreqMhz(activeFreq)
+        graphClockText.text = "${getString(R.string.graph_clock_label)} \u2022 $freqText"
+        graphTempText.text = if (activeTemp > 0f) {
+            String.format(Locale.US, "%s \u2022 %.1f \u00b0C", getString(R.string.graph_temp_label), activeTemp)
+        } else {
+            "${getString(R.string.graph_temp_label)} \u2022 -- \u00b0C"
+        }
+        telemetryGraph.pushSample(activeFreq.toFloat(), activeTemp)
+
+        valueCoreControl.text = getString(
+            R.string.kernel_cores_online_fmt,
+            KernelControlUtils.getOnlineCoreCount(),
+            KernelControlUtils.TOTAL_CORES,
+        )
+    }
+
+    private fun appendSample(cluster: KernelControlUtils.Cluster, clock: Float, temp: Float) {
+        val cBuf = clockHistory.getValue(cluster)
+        val tBuf = tempHistory.getValue(cluster)
+        if (cBuf.size >= LiveTelemetryGraphView.MAX_SAMPLES) cBuf.removeAt(0)
+        if (tBuf.size >= LiveTelemetryGraphView.MAX_SAMPLES) tBuf.removeAt(0)
+        cBuf.add(clock)
+        tBuf.add(temp)
+    }
+
+    private fun showCpuGovernorPicker(views: CpuClusterViews) {
+        val govs = KernelControlUtils.getAvailableGovernors(views.cluster)
+        val current = KernelControlUtils.getGovernor(views.cluster)
+        val checkedIdx = govs.indexOf(current).coerceAtLeast(0)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.kernel_governor)
+            .setSingleChoiceItems(govs.toTypedArray(), checkedIdx) { dialog, which ->
+                val ok = KernelControlUtils.setGovernor(requireContext(), views.cluster, govs[which])
+                if (!ok) {
+                    Toast.makeText(requireContext(), R.string.kernel_write_failed, Toast.LENGTH_SHORT).show()
+                }
+                syncCpuClusterUi(views)
                 dialog.dismiss()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun nearestIndex(list: List<Int>, target: Int): Int {
+        if (list.isEmpty()) return 0
+        var best = 0
+        var bestDiff = kotlin.math.abs(list[0] - target)
+        for (i in 1 until list.size) {
+            val diff = kotlin.math.abs(list[i] - target)
+            if (diff < bestDiff) {
+                bestDiff = diff
+                best = i
+            }
+        }
+        return best
     }
 
     companion object {

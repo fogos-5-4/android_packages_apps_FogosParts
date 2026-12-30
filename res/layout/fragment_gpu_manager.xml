@@ -17,61 +17,17 @@
         android:orientation="vertical"
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
-        android:paddingTop="4dp"
+        android:paddingTop="8dp"
         android:paddingBottom="32dp">
-
-        <!-- Page Subtitle -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/motoparts_gpu_summary"
-            android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-            android:textSize="14sp"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Section Header: Live GPU status -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <FrameLayout
-                android:layout_width="36dp"
-                android:layout_height="36dp">
-
-                <org.lineageos.fogosparts.MorphingBadgeView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    app:badgeColor="@color/settingslib_materialColorPrimaryContainer" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_motoparts_gpu"
-                    android:tint="@color/settingslib_materialColorOnPrimaryContainer"
-                    android:importantForAccessibility="no" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/gpu_live_status_header"
-                android:textColor="@color/settingslib_materialColorOnSurface"
-                android:textSize="19sp" />
-        </LinearLayout>
 
         <!-- Live GPU Status Hero Card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="20dp"
             android:background="@drawable/bg_hero_card"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="18dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -80,8 +36,8 @@
                 android:orientation="horizontal">
 
                 <FrameLayout
-                    android:layout_width="56dp"
-                    android:layout_height="56dp">
+                    android:layout_width="48dp"
+                    android:layout_height="48dp">
 
                     <org.lineageos.fogosparts.MorphingBadgeView
                         android:layout_width="match_parent"
@@ -89,8 +45,8 @@
                         app:badgeColor="@color/settingslib_materialColorPrimary" />
 
                     <ImageView
-                        android:layout_width="28dp"
-                        android:layout_height="28dp"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
                         android:layout_gravity="center"
                         android:src="@drawable/ic_motoparts_gpu"
                         android:tint="@color/settingslib_materialColorOnPrimary"
@@ -101,7 +57,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="16dp"
+                    android:layout_marginStart="14dp"
                     android:orientation="vertical">
 
                     <TextView
@@ -111,24 +67,37 @@
                         android:fontFamily="sans-serif-medium"
                         android:text="Adreno 619"
                         android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
-                        android:textSize="22sp" />
+                        android:textSize="20sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="1dp"
                         android:alpha="0.88"
                         android:text="@string/gpu_hw_subtitle"
                         android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_hero_stat_tile"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="8dp"
+                    android:paddingTop="3dp"
+                    android:paddingBottom="3dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.06"
+                    android:text="@string/graph_live_badge"
+                    android:textColor="@color/settingslib_materialColorPrimary"
+                    android:textSize="10sp" />
             </LinearLayout>
 
-            <!-- Live GPU Clock & Temperature Graph -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="14dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
@@ -157,28 +126,13 @@
 
                 <TextView
                     android:id="@+id/gpu_graph_temp_text"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
                     android:layout_marginStart="6dp"
                     android:fontFamily="sans-serif-medium"
                     android:text="@string/graph_temp_label"
                     android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
                     android:textSize="12sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@drawable/bg_hero_stat_tile"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:paddingTop="3dp"
-                    android:paddingBottom="3dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:letterSpacing="0.06"
-                    android:text="@string/graph_live_badge"
-                    android:textColor="@color/settingslib_materialColorPrimary"
-                    android:textSize="10sp" />
             </LinearLayout>
 
             <FrameLayout
@@ -202,7 +156,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
+                android:layout_marginTop="14dp"
                 android:orientation="horizontal">
 
                 <LinearLayout
@@ -212,8 +166,8 @@
                     android:background="@drawable/bg_hero_stat_tile"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp">
 
@@ -222,17 +176,17 @@
                         android:layout_height="wrap_content"
                         android:text="@string/gpu_stat_freq_label"
                         android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/gpu_stat_freq_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="-- MHz"
                         android:textColor="@color/settingslib_materialColorOnSurface"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <View android:layout_width="6dp" android:layout_height="1dp" />
@@ -244,8 +198,8 @@
                     android:background="@drawable/bg_hero_stat_tile"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp">
 
@@ -254,17 +208,17 @@
                         android:layout_height="wrap_content"
                         android:text="@string/gpu_stat_load_label"
                         android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/gpu_stat_load_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="-- %"
                         android:textColor="@color/settingslib_materialColorOnSurface"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <View android:layout_width="6dp" android:layout_height="1dp" />
@@ -276,8 +230,8 @@
                     android:background="@drawable/bg_hero_stat_tile"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp">
 
@@ -286,17 +240,17 @@
                         android:layout_height="wrap_content"
                         android:text="@string/gpu_stat_temp_label"
                         android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/gpu_stat_temp_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="--.- °C"
                         android:textColor="@color/settingslib_materialColorOnSurface"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <View android:layout_width="6dp" android:layout_height="1dp" />
@@ -308,8 +262,8 @@
                     android:background="@drawable/bg_hero_stat_tile"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:paddingTop="12dp"
-                    android:paddingBottom="12dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp">
 
@@ -318,89 +272,77 @@
                         android:layout_height="wrap_content"
                         android:text="@string/gpu_stat_thermal_label"
                         android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                        android:textSize="12sp" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/gpu_stat_thermal_value"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
+                        android:layout_marginTop="3dp"
                         android:fontFamily="sans-serif-medium"
                         android:text="Lv 0"
                         android:textColor="@color/settingslib_materialColorOnSurface"
-                        android:textSize="14sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Section Header: GPU Settings -->
+        <!-- GPU Section -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="4dp"
+            android:layout_marginBottom="8dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <FrameLayout
-                android:layout_width="36dp"
-                android:layout_height="36dp">
-
-                <org.lineageos.fogosparts.MorphingBadgeView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    app:badgeColor="@color/settingslib_materialColorTertiaryContainer" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_audio_equalizer"
-                    android:tint="@color/settingslib_materialColorOnTertiaryContainer"
-                    android:importantForAccessibility="no" />
-            </FrameLayout>
-
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/gpu_settings_header"
-                android:textColor="@color/settingslib_materialColorOnSurface"
-                android:textSize="19sp" />
-        </LinearLayout>
-
-        <!-- Row 1 (Top): Minimum frequency -->
-        <LinearLayout
-            android:id="@+id/row_gpu_min_freq"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_top"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="18dp">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_speed"
-                android:tint="@color/settingslib_materialColorOnSurfaceVariant"
-                android:importantForAccessibility="no" />
-
-            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="16dp"
-                android:orientation="vertical">
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/kernel_section_gpu"
+                android:textColor="@color/settingslib_materialColorPrimary"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/pill_gpu_mode"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_value_pill"
+                android:fontFamily="sans-serif-medium"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
+                android:text="@string/kernel_mode_system"
+                android:textColor="@color/settingslib_materialColorOnSecondaryContainer"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_top"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="14dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
-                    android:text="@string/gpu_min_freq"
+                    android:text="@string/kernel_min_freq"
                     android:textColor="@color/settingslib_materialColorOnSurface"
                     android:textSize="16sp" />
 
@@ -408,45 +350,72 @@
                     android:id="@+id/value_gpu_min_freq"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="266 MHz"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="-- MHz"
+                    android:textColor="@color/settingslib_materialColorPrimary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_gpu_min_freq"
+                style="@style/SettingslibSliderStyle.Expressive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:theme="@style/Theme.MaterialComponents.DayNight"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:stepSize="1"
+                android:value="0"
+                app:labelBehavior="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/label_gpu_min_floor"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="-- MHz"
                     android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                    android:textSize="13sp" />
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/label_gpu_min_ceil"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-- MHz"
+                    android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Row 2 (Middle): Maximum frequency -->
         <LinearLayout
-            android:id="@+id/row_gpu_max_freq"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:background="@drawable/bg_card_middle"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="18dp">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_speed"
-                android:tint="@color/settingslib_materialColorOnSurfaceVariant"
-                android:importantForAccessibility="no" />
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="14dp">
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="16dp"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:fontFamily="sans-serif-medium"
-                    android:text="@string/gpu_max_freq"
+                    android:text="@string/kernel_max_freq"
                     android:textColor="@color/settingslib_materialColorOnSurface"
                     android:textSize="16sp" />
 
@@ -454,84 +423,111 @@
                     android:id="@+id/value_gpu_max_freq"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="840 MHz"
-                    android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                    android:textSize="13sp" />
+                    android:fontFamily="sans-serif-medium"
+                    android:text="-- MHz"
+                    android:textColor="@color/settingslib_materialColorPrimary"
+                    android:textSize="14sp" />
             </LinearLayout>
-        </LinearLayout>
 
-        <!-- Row 3 (Middle): GPU governor -->
-        <LinearLayout
-            android:id="@+id/row_gpu_governor"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:background="@drawable/bg_card_middle"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="18dp">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_audio_equalizer"
-                android:tint="@color/settingslib_materialColorOnSurfaceVariant"
-                android:importantForAccessibility="no" />
+            <com.google.android.material.slider.Slider
+                android:id="@+id/slider_gpu_max_freq"
+                style="@style/SettingslibSliderStyle.Expressive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:theme="@style/Theme.MaterialComponents.DayNight"
+                android:valueFrom="0"
+                android:valueTo="1"
+                android:stepSize="1"
+                android:value="1"
+                app:labelBehavior="gone" />
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="16dp"
-                android:orientation="vertical">
+                android:orientation="horizontal">
 
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:id="@+id/label_gpu_max_floor"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/gpu_governor"
-                    android:textColor="@color/settingslib_materialColorOnSurface"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:id="@+id/value_gpu_governor"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="msm-adreno-tz"
+                    android:layout_weight="1"
+                    android:text="-- MHz"
                     android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                    android:textSize="13sp" />
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/label_gpu_max_ceil"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-- MHz"
+                    android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Row 4 (Bottom): Bus Split -->
         <LinearLayout
-            android:id="@+id/row_gpu_bus_split"
+            android:id="@+id/row_gpu_governor"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:background="@drawable/bg_card_bottom"
             android:clickable="true"
             android:focusable="true"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/gpu_governor"
+                android:textColor="@color/settingslib_materialColorOnSurface"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/value_gpu_governor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="msm-adreno-tz"
+                android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Additional -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginBottom="8dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/kernel_section_additional"
+            android:textColor="@color/settingslib_materialColorPrimary"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/row_gpu_bus_split"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card_single"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="18dp">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_motoparts_gpu"
-                android:tint="@color/settingslib_materialColorOnSurfaceVariant"
-                android:importantForAccessibility="no" />
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp">
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="16dp"
                 android:layout_marginEnd="12dp"
                 android:orientation="vertical">
 
@@ -576,104 +572,13 @@
                 android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
         </LinearLayout>
 
-        <!-- Section Header: General -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="12dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <FrameLayout
-                android:layout_width="36dp"
-                android:layout_height="36dp">
-
-                <org.lineageos.fogosparts.MorphingBadgeView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    app:badgeColor="@color/settingslib_materialColorSecondaryContainer" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/ic_reset_default"
-                    android:tint="@color/settingslib_materialColorOnSecondaryContainer"
-                    android:importantForAccessibility="no" />
-            </FrameLayout>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/kernel_section_general"
-                android:textColor="@color/settingslib_materialColorOnSurface"
-                android:textSize="19sp" />
-        </LinearLayout>
-
-        <!-- Apply on Boot -->
-        <LinearLayout
-            android:id="@+id/gpu_boot_card"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_card_single"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="18dp">
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:src="@drawable/ic_reset_default"
-                android:tint="@color/settingslib_materialColorOnSurfaceVariant"
-                android:importantForAccessibility="no" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="12dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="sans-serif-medium"
-                    android:text="@string/kernel_apply_on_boot"
-                    android:textColor="@color/settingslib_materialColorOnSurface"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="@string/kernel_apply_on_boot_summary"
-                    android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/gpu_boot_switch"
-                style="?expressiveSwitchStyle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:clickable="true"
-                android:focusable="true"
-                android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
-        </LinearLayout>
-
         <!-- Reset to defaults pill button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btn_gpu_reset"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="18dp"
             android:text="@string/kernel_reset_defaults"
             android:theme="@style/Theme.Material3.DynamicColors.DayNight"
             app:cornerRadius="100dp" />
