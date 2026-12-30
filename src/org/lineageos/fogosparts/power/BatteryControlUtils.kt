@@ -18,8 +18,12 @@ import org.lineageos.fogosparts.BATTERY_CURRENT_NOW_NODE
 import org.lineageos.fogosparts.BATTERY_STATUS_NODE
 import org.lineageos.fogosparts.BATTERY_TEMP_NODE
 import org.lineageos.fogosparts.BATTERY_VOLTAGE_NOW_NODE
+import org.lineageos.fogosparts.CHARGE_LOWER_LIMIT_NODE
+import org.lineageos.fogosparts.CHARGE_UPPER_LIMIT_NODE
 import org.lineageos.fogosparts.FileUtils
 import org.lineageos.fogosparts.PREF_CHARGE_CURRENT_LIMIT_MA
+import org.lineageos.fogosparts.PREF_CHARGE_LIMIT_ENABLED
+import org.lineageos.fogosparts.PREF_CHARGE_LIMIT_PERCENT
 import org.lineageos.fogosparts.PREF_THERMAL_CEILING_C
 
 data class BatteryTelemetry(
@@ -56,6 +60,65 @@ object BatteryControlUtils {
     const val MAX_THERMAL_C = 48
     const val THERMAL_HYSTERESIS_C = 2
     const val THERMAL_THROTTLE_MA = 1000
+
+    // Battery percentage charging limit (qpnp_adaptive_charge upper_limit / lower_limit)
+    const val MIN_CHARGE_LIMIT_PERCENT = 50
+    const val MAX_CHARGE_LIMIT_PERCENT = 100
+    const val DEFAULT_CHARGE_LIMIT_PERCENT = 80
+    const val CHARGE_LIMIT_HYSTERESIS_PERCENT = 5
+
+    fun isChargeLimitSupported(): Boolean =
+        FileUtils.fileExists(CHARGE_UPPER_LIMIT_NODE) && FileUtils.fileExists(CHARGE_LOWER_LIMIT_NODE)
+
+    fun isChargeLimitEnabled(context: Context): Boolean =
+        PreferenceManager.getDefaultSharedPreferences(context)
+            .getBoolean(PREF_CHARGE_LIMIT_ENABLED, false)
+
+    fun getChargeLimitPercent(context: Context): Int {
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        val saved = prefs.getInt(PREF_CHARGE_LIMIT_PERCENT, DEFAULT_CHARGE_LIMIT_PERCENT)
+        val normalized = if (saved < 0) DEFAULT_CHARGE_LIMIT_PERCENT else saved
+        return normalized.coerceIn(MIN_CHARGE_LIMIT_PERCENT, MAX_CHARGE_LIMIT_PERCENT)
+    }
+
+    fun setChargeLimitEnabled(context: Context, enabled: Boolean): Boolean {
+        val target = if (enabled) getChargeLimitPercent(context) else SYSTEM_DEFAULT
+        val ok = applyChargeLimit(target)
+        if (ok) {
+            PreferenceManager.getDefaultSharedPreferences(context).edit()
+                .putBoolean(PREF_CHARGE_LIMIT_ENABLED, enabled)
+                .apply()
+        }
+        return ok
+    }
+
+    fun setChargeLimitPercent(context: Context, limitPercent: Int): Boolean {
+        val normalized = limitPercent.coerceIn(MIN_CHARGE_LIMIT_PERCENT, MAX_CHARGE_LIMIT_PERCENT)
+        val enabled = isChargeLimitEnabled(context)
+        if (enabled && !applyChargeLimit(normalized)) {
+            return false
+        }
+        PreferenceManager.getDefaultSharedPreferences(context).edit()
+            .putInt(PREF_CHARGE_LIMIT_PERCENT, normalized)
+            .apply()
+        return true
+    }
+
+    fun applyChargeLimit(limitPercent: Int): Boolean {
+        if (!isChargeLimitSupported()) return false
+        if (limitPercent == SYSTEM_DEFAULT) {
+            // Clear lower_limit first so the kernel accepts upper_limit = -1.
+            val okLower = FileUtils.writeLine(CHARGE_LOWER_LIMIT_NODE, "-1")
+            val okUpper = FileUtils.writeLine(CHARGE_UPPER_LIMIT_NODE, "-1")
+            return okLower && okUpper
+        }
+        val upper = limitPercent.coerceIn(MIN_CHARGE_LIMIT_PERCENT, MAX_CHARGE_LIMIT_PERCENT)
+        val lower = (upper - CHARGE_LIMIT_HYSTERESIS_PERCENT).coerceAtLeast(1)
+        // Clear lower_limit first so lowering upper_limit below the previous lower_limit works.
+        if (!FileUtils.writeLine(CHARGE_LOWER_LIMIT_NODE, "-1")) return false
+        if (!FileUtils.writeLine(CHARGE_UPPER_LIMIT_NODE, upper.toString())) return false
+        return FileUtils.writeLine(CHARGE_LOWER_LIMIT_NODE, lower.toString())
+    }
 
     fun isCurrentLimitSupported(): Boolean = FileUtils.fileExists(BATTERY_CURRENT_MAX_NODE)
 
@@ -155,6 +218,9 @@ object BatteryControlUtils {
         val userLimit = getCurrentLimitMa(context)
         if (userLimit != SYSTEM_DEFAULT) {
             applyEffectiveCurrentLimit(context, thermalThrottled = false)
+        }
+        if (isChargeLimitEnabled(context)) {
+            applyChargeLimit(getChargeLimitPercent(context))
         }
         ThermalCeilingMonitor.syncState(context)
     }

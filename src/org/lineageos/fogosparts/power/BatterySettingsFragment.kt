@@ -52,6 +52,13 @@ class BatterySettingsFragment : Fragment() {
     private lateinit var presetDefault: TextView
     private lateinit var presetViews: List<TextView>
 
+    private lateinit var chargeLimitCard: View
+    private lateinit var chargeLimitHeader: View
+    private lateinit var chargeLimitPill: TextView
+    private lateinit var chargeLimitSummary: TextView
+    private lateinit var chargeLimitSlider: Slider
+    private lateinit var chargeLimitSwitch: MaterialSwitch
+
     private lateinit var thermalCeilingPill: TextView
     private lateinit var thermalCeilingSummary: TextView
     private lateinit var thermalCeilingSlider: Slider
@@ -94,6 +101,13 @@ class BatterySettingsFragment : Fragment() {
         presetDefault = view.findViewById(R.id.preset_default)
         presetViews = listOf(presetSlow, presetTurbo, presetDefault)
 
+        chargeLimitCard = view.findViewById(R.id.charge_limit_card)
+        chargeLimitHeader = view.findViewById(R.id.charge_limit_header)
+        chargeLimitPill = view.findViewById(R.id.charge_limit_pill)
+        chargeLimitSummary = view.findViewById(R.id.charge_limit_summary)
+        chargeLimitSlider = view.findViewById(R.id.charge_limit_slider)
+        chargeLimitSwitch = view.findViewById(R.id.charge_limit_switch)
+
         thermalCeilingPill = view.findViewById(R.id.thermal_ceiling_pill)
         thermalCeilingSummary = view.findViewById(R.id.thermal_ceiling_summary)
         thermalCeilingSlider = view.findViewById(R.id.thermal_ceiling_slider)
@@ -104,7 +118,12 @@ class BatterySettingsFragment : Fragment() {
         bypassSwitch = view.findViewById(R.id.bypass_switch)
 
         UiUtils.configureExpressiveSlider(currentLimitSlider, showTicks = true)
+        UiUtils.configureExpressiveSlider(chargeLimitSlider, showTicks = false)
         UiUtils.configureExpressiveSlider(thermalCeilingSlider, showTicks = true)
+
+        if (!BatteryControlUtils.isChargeLimitSupported()) {
+            chargeLimitCard.visibility = View.GONE
+        }
 
         setupListeners()
         syncControlsFromState()
@@ -151,6 +170,65 @@ class BatterySettingsFragment : Fragment() {
         presetDefault.setOnClickListener {
             applyCurrentLimitPreset(BatteryControlUtils.SYSTEM_DEFAULT)
         }
+
+        chargeLimitHeader.setOnClickListener {
+            chargeLimitSwitch.toggle()
+        }
+
+        chargeLimitSwitch.setOnCheckedChangeListener { _, isChecked ->
+            if (isUpdatingUi) return@setOnCheckedChangeListener
+            val ok = BatteryControlUtils.setChargeLimitEnabled(requireContext(), isChecked)
+            if (!ok) {
+                isUpdatingUi = true
+                chargeLimitSwitch.isChecked = !isChecked
+                isUpdatingUi = false
+                Toast.makeText(
+                    requireContext(),
+                    R.string.bypass_charging_write_failed,
+                    Toast.LENGTH_SHORT
+                ).show()
+            } else {
+                val telemetry = BatteryControlUtils.readTelemetry(requireContext())
+                updateChargeLimitUi(
+                    isChecked,
+                    BatteryControlUtils.getChargeLimitPercent(requireContext()),
+                    telemetry
+                )
+                refreshHeroTarget()
+            }
+        }
+
+        chargeLimitSlider.addOnChangeListener { slider, value, fromUser ->
+            if (!fromUser || isUpdatingUi) return@addOnChangeListener
+            UiUtils.performTickHaptic(slider)
+            updateChargeLimitUi(
+                true,
+                value.toInt(),
+                BatteryControlUtils.readTelemetry(requireContext())
+            )
+        }
+
+        chargeLimitSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+            override fun onStartTrackingTouch(slider: Slider) {}
+
+            override fun onStopTrackingTouch(slider: Slider) {
+                val limitPercent = slider.value.toInt()
+                if (!BatteryControlUtils.setChargeLimitPercent(requireContext(), limitPercent)) {
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.bypass_charging_write_failed,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+                val telemetry = BatteryControlUtils.readTelemetry(requireContext())
+                updateChargeLimitUi(
+                    BatteryControlUtils.isChargeLimitEnabled(requireContext()),
+                    BatteryControlUtils.getChargeLimitPercent(requireContext()),
+                    telemetry
+                )
+                refreshHeroTarget()
+            }
+        })
 
         thermalCeilingSlider.addOnChangeListener { slider, value, fromUser ->
             if (!fromUser || isUpdatingUi) return@addOnChangeListener
@@ -209,10 +287,39 @@ class BatterySettingsFragment : Fragment() {
 
     private fun syncControlsFromState() {
         val ctx = context ?: return
+        val telemetry = BatteryControlUtils.readTelemetry(ctx)
         updateCurrentLimitUi(BatteryControlUtils.getCurrentLimitMa(ctx))
+        updateChargeLimitUi(
+            BatteryControlUtils.isChargeLimitEnabled(ctx),
+            BatteryControlUtils.getChargeLimitPercent(ctx),
+            telemetry
+        )
         updateThermalCeilingUi(BatteryControlUtils.getThermalCeilingC(ctx))
         updateBypassUi(BypassChargingUtils.getMode(ctx))
         refreshTelemetryAndStates()
+    }
+
+    private fun updateChargeLimitUi(enabled: Boolean, limitPercent: Int, telemetry: BatteryTelemetry) {
+        isUpdatingUi = true
+        chargeLimitSwitch.isChecked = enabled
+        chargeLimitSlider.value = limitPercent.toFloat()
+        chargeLimitSlider.isEnabled = enabled
+        if (!enabled) {
+            chargeLimitPill.setText(R.string.motoparts_pill_off)
+            chargeLimitSummary.setText(R.string.charge_limit_summary_off)
+            chargeLimitSlider.alpha = 0.55f
+        } else {
+            val resumePercent = (limitPercent - BatteryControlUtils.CHARGE_LIMIT_HYSTERESIS_PERCENT)
+                .coerceAtLeast(1)
+            chargeLimitPill.text = getString(R.string.charge_limit_pill_percent, limitPercent)
+            chargeLimitSummary.text = if (telemetry.isPlugged && telemetry.capacityPercent >= limitPercent) {
+                getString(R.string.charge_limit_summary_reached, limitPercent, resumePercent)
+            } else {
+                getString(R.string.charge_limit_summary_active, limitPercent, resumePercent)
+            }
+            chargeLimitSlider.alpha = 1.0f
+        }
+        isUpdatingUi = false
     }
 
     private fun updateCurrentLimitUi(limitMa: Int) {
@@ -314,7 +421,11 @@ class BatterySettingsFragment : Fragment() {
         heroTempValue.text = String.format(Locale.US, "%.1f\u00b0C", telemetry.tempCelsius)
         refreshHeroTarget()
 
-        // Keep thermal throttling subtitle accurate while open
+        // Keep charge limit and thermal throttling subtitles accurate while open
+        val chargeLimitEnabled = BatteryControlUtils.isChargeLimitEnabled(ctx)
+        if (chargeLimitEnabled && !chargeLimitSlider.isPressed) {
+            updateChargeLimitUi(true, BatteryControlUtils.getChargeLimitPercent(ctx), telemetry)
+        }
         val ceilingC = BatteryControlUtils.getThermalCeilingC(ctx)
         if (ceilingC != BatteryControlUtils.SYSTEM_DEFAULT) {
             updateThermalCeilingUi(ceilingC)
@@ -331,12 +442,17 @@ class BatterySettingsFragment : Fragment() {
         } else {
             String.format(Locale.US, "%.1fA limit", limitMa / 1000.0)
         }
+        val capStr = if (!BatteryControlUtils.isChargeLimitEnabled(ctx)) {
+            null
+        } else {
+            getString(R.string.battery_target_cap_percent, BatteryControlUtils.getChargeLimitPercent(ctx))
+        }
         val thermalStr = if (ceilingC == BatteryControlUtils.SYSTEM_DEFAULT) {
             getString(R.string.battery_target_thermal_system)
         } else {
             getString(R.string.battery_target_thermal_c, ceilingC)
         }
-        heroTargetText.text = getString(R.string.battery_target_format, limitStr, thermalStr)
+        heroTargetText.text = listOfNotNull(limitStr, capStr, thermalStr).joinToString(" \u2022 ")
     }
 
     private fun snapValue(value: Int, min: Int, max: Int, step: Int): Int {

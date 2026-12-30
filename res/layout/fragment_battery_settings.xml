@@ -362,7 +362,97 @@
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Card 2 (Bottom): Thermal Ceiling -->
+        <!-- Card 2 (Middle): Charging Limit (%) -->
+        <LinearLayout
+            android:id="@+id/charge_limit_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:background="@drawable/bg_card_middle"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <LinearLayout
+                android:id="@+id/charge_limit_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="12dp"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="sans-serif-medium"
+                            android:text="@string/charge_limit_title"
+                            android:textColor="@color/settingslib_materialColorOnSurface"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/charge_limit_pill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:background="@drawable/bg_value_pill"
+                            android:fontFamily="sans-serif-medium"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:paddingTop="3dp"
+                            android:paddingBottom="3dp"
+                            android:textColor="@color/settingslib_materialColorOnSecondaryContainer"
+                            android:textSize="12sp"
+                            android:text="@string/motoparts_pill_off" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/charge_limit_summary"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/charge_limit_summary_off"
+                        android:textColor="@color/settingslib_materialColorOnSurfaceVariant"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/charge_limit_switch"
+                    style="?expressiveSwitchStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
+            </LinearLayout>
+
+            <com.google.android.material.slider.Slider
+                android:id="@+id/charge_limit_slider"
+                style="@style/SettingslibSliderStyle.Expressive"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:theme="@style/Theme.MaterialComponents.DayNight"
+                android:valueFrom="50"
+                android:valueTo="100"
+                android:stepSize="1"
+                android:value="80"
+                app:labelBehavior="gone" />
+        </LinearLayout>
+
+        <!-- Card 3 (Bottom): Thermal Ceiling -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -54,6 +54,14 @@
     <string name="preset_default">Default</string>
     <string name="reset_to_system_default">Reset to system default</string>
 
+    <!-- Charging Limit -->
+    <string name="charge_limit_title">Charging Limit</string>
+    <string name="charge_limit_summary_off">Off \u2014 charges to 100% (managed by system)</string>
+    <string name="charge_limit_summary_active">Stops at %1$d%% and resumes at %2$d%%</string>
+    <string name="charge_limit_summary_reached">Limit reached (%1$d%% \u2014 resumes at %2$d%%)</string>
+    <string name="charge_limit_pill_percent">%1$d%%</string>
+    <string name="battery_target_cap_percent">%1$d%% cap</string>
+
     <!-- Thermal Ceiling -->
     <string name="thermal_ceiling_title">Thermal Ceiling</string>
     <string name="thermal_ceiling_summary_active">Throttles at %1$d\u00b0C and resumes at %2$d\u00b0C</string>
