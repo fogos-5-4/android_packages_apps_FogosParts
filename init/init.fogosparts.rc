@@ -1,5 +1,9 @@
 # KCAL picture control (SDE display driver) & battery charging control.
 on boot
+    chown system system /sys/module/qpnp_adaptive_charge/parameters/upper_limit
+    chown system system /sys/module/qpnp_adaptive_charge/parameters/lower_limit
+    chmod 0660 /sys/module/qpnp_adaptive_charge/parameters/upper_limit
+    chmod 0660 /sys/module/qpnp_adaptive_charge/parameters/lower_limit
     chown system system /sys/devices/platform/kcal_ctrl.0/kcal
     chown system system /sys/devices/platform/kcal_ctrl.0/kcal_enable
     chown system system /sys/devices/platform/kcal_ctrl.0/kcal_hue

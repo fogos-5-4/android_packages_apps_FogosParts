@@ -1,2 +1,6 @@
 # KCAL picture control (SDE display driver)
 genfscon sysfs /devices/platform/kcal_ctrl.0 u:object_r:sysfs_kcal:s0
+
+# Charging limit (qpnp_adaptive_charge)
+genfscon sysfs /module/qpnp_adaptive_charge/parameters/upper_limit u:object_r:vendor_sysfs_battery_supply:s0
+genfscon sysfs /module/qpnp_adaptive_charge/parameters/lower_limit u:object_r:vendor_sysfs_battery_supply:s0
